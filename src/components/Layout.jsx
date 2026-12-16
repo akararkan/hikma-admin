@@ -177,7 +177,12 @@ export default function Layout() {
       <a className="skip-link" href="#main-content">Skip to the main content</a>
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-name">IRC Admin</span>
+          <span className="brand-name">
+            <svg className="brand-glyph" viewBox="0 0 1036 1232" aria-hidden="true">
+              <path fill="currentColor" d="M0 0L223 168L783 868L783 503L1007 671L1007 1232L783 1232L223 531L223 1232L0 1232ZM895 0L1036 140L895 280L755 140Z"/>
+            </svg>
+            Nibras Admin
+          </span>
           <span className="brand-sub">Control room</span>
         </div>
         <nav id="sidebar-nav">

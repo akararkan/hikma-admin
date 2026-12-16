@@ -267,6 +267,7 @@ button.id-chip:hover { background: var(--primary-faint); border-color: var(--pri
   letter-spacing: 0.01em;
   display: block;
 }
+.sidebar .brand .brand-glyph { height: 0.95em; width: auto; vertical-align: -0.06em; margin-inline-end: 0.35em; }
 .sidebar .brand .brand-sub {
   display: block;
   font-size: 10px;
