@@ -86,7 +86,6 @@ const REINDEX_INFO = {
   posts: { name: 'Posts', scans: 'every post (also fixes a broken list format)' },
   questions: { name: 'Questions', scans: 'every live question' },
   users: { name: 'People', scans: 'every active account' },
-  channels: { name: 'Channels', scans: 'every live public channel' },
   answers: { name: 'Answers', scans: 'every live answer' },
   sounds: { name: 'Sounds & music', scans: 'the whole sound library' },
 }
@@ -205,7 +204,6 @@ function QueryAnalytics() {
           { value: 'RESEARCH', label: 'Research papers (RESEARCH)' },
           { value: 'ANSWER', label: 'Answers (ANSWER)' },
           { value: 'USER', label: 'People (USER)' },
-          { value: 'CHANNEL', label: 'Channels (CHANNEL)' },
           { value: 'SOUND', label: 'Sounds (SOUND)' },
           { value: 'MULTI', label: 'Combined search (MULTI)' },
         ]} allowEmpty={false} /></Field>

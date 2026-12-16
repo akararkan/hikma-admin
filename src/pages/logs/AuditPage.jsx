@@ -180,7 +180,7 @@ function PerResource({ seed, onOpen }) {
     <div>
       <HowTo steps={[
         'Type what kind of item it is, then paste the item id.',
-        'The kind must match exactly, with capital letters: Post, PostComment, Question, QuestionAnswer, Research, User, Notification, Report, UserStrike, Sound, Channel…',
+        'The kind must match exactly, with capital letters: Post, PostComment, Question, QuestionAnswer, Research, User, Notification, Report, UserStrike, Sound…',
         'Click "Load history".',
         'This is the only view that also shows visitors who were not signed in.',
       ]} />

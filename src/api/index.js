@@ -234,39 +234,7 @@ const CH = '/api/v1/admin/chat'
 export const ChatApi = {
   conversations: (params) => get(`${CH}/conversations`, params), // type, q, ownerId, includeDeleted, page, size
   overview: () => get(`${CH}/overview`),
-  calls: (params) => get(`${CH}/calls`, params), // type, status, from, to, page, size
-  callStats: (params) => get(`${CH}/calls/stats`, params),
   messageRequestStats: (params) => get(`${CH}/message-requests/stats`, params),
-}
-
-/* ================= Channels (AdminChannelController) ================= */
-const CN = '/api/v1/admin/channels'
-export const ChannelsApi = {
-  list: (params) => get(CN, params), // q, verified, public, category, ownerId, includeDeleted, page, size
-  detail: (id) => get(`${CN}/${id}`),
-  stats: (id) => get(`${CN}/${id}/stats`),
-  setVerified: (id, verified) => api(`${CN}/${id}/verified`, { method: 'PATCH', params: { verified } }),
-  takedown: (id, body) => post(`${CN}/${id}/takedown`, body || {}),
-  restore: (id) => post(`${CN}/${id}/restore`),
-  unlist: (id, body) => post(`${CN}/${id}/unlist`, body || {}),
-  freeze: (id, body) => post(`${CN}/${id}/freeze`, body || {}),
-  unfreeze: (id) => post(`${CN}/${id}/unfreeze`),
-  inviteLinks: (id) => get(`${CN}/${id}/invite-links`),
-  revokeInvite: (id, inviteId, body) => post(`${CN}/${id}/invite-links/${inviteId}/revoke`, body || {}),
-}
-
-/* ================= Streams (AdminStreamController) ================= */
-const ST = '/api/v1/admin/streams'
-export const StreamsApi = {
-  list: (params) => get(ST, params), // status, hostId, page, size
-  detail: (id) => get(`${ST}/${id}`),
-  forceStop: (id, body) => post(`${ST}/${id}/force-stop`, body || {}),
-  rotateKey: (id, body) => post(`${ST}/${id}/rotate-key`, body || {}),
-  removeGuest: (id, userId, body) => del(`${ST}/${id}/stage/${userId}`, body || {}),
-  recording: (id) => get(`${ST}/${id}/recording`),
-  recordingsFleet: (limit) => get(`${ST}/recordings`, { limit }),
-  deleteRecording: (id, body) => del(`${ST}/${id}/recording`, body || {}),
-  giftsTop: (limit) => get(`${ST}/gifts/top`, { limit }),
 }
 
 /* ================= Legal holds (LegalHoldController) ================= */
@@ -414,7 +382,7 @@ export const SearchApi = {
   reindex: (entity, drop) => api(`${SE}/${entity}/reindex`, { method: 'POST', params: { drop } }),
   reindexAll: () => post(`${SE}/reindex-all`),
 }
-export const REINDEX_ENTITIES = ['research', 'posts', 'questions', 'users', 'channels', 'answers', 'sounds']
+export const REINDEX_ENTITIES = ['research', 'posts', 'questions', 'users', 'answers', 'sounds']
 
 /* ================= Operations (AdminOpsController) ================= */
 const O = '/api/v1/admin/ops'
@@ -435,8 +403,6 @@ export const OpsApi = {
   redisFlush: (prefix) => api(`${O}/redis/keys`, { method: 'DELETE', params: { prefix } }),
   config: () => get(`${O}/config`),
   reconciler: () => get(`${O}/config/reconciler`),
-  mediaPlane: () => get(`${O}/media-plane`),
-  sweepOrphans: (params) => api(`${O}/streams/sweep-orphans`, { method: 'POST', params }), // graceMinutes, maxAgeHours, dryRun
   chatBackfill: () => post(`${O}/es/chat-messages/backfill`),
 }
 

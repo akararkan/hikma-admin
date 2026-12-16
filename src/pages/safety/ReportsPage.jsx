@@ -6,7 +6,7 @@ import { PageIntro, HowTo, Tiles, DataTable, Err, Note, Field, Select, StatusBad
 
 export const REPORT_STATES = ['SUBMITTED', 'TRIAGED', 'ACTIONED', 'DISMISSED', 'APPEALED', 'UPHELD', 'REVERSED']
 export const REPORT_REASONS = ['SPAM', 'HARASSMENT', 'HATE_SPEECH', 'MISINFORMATION', 'NUDITY_SEXUAL', 'VIOLENCE', 'IMPERSONATION', 'SELF_HARM', 'COPYRIGHT', 'OTHER']
-export const TARGET_TYPES = ['USER', 'POST', 'COMMENT', 'RESEARCH', 'QUESTION', 'ANSWER', 'MESSAGE', 'CHANNEL', 'STORY']
+export const TARGET_TYPES = ['USER', 'POST', 'COMMENT', 'RESEARCH', 'QUESTION', 'ANSWER', 'MESSAGE', 'STORY']
 const PRIORITY = ['SELF_HARM', 'VIOLENCE']
 
 // Plain-word labels for the raw enum values. The value sent to the server never changes.
@@ -39,7 +39,6 @@ export const TARGET_OPTIONS = [
   { value: 'QUESTION', label: 'A question' },
   { value: 'ANSWER', label: 'An answer' },
   { value: 'MESSAGE', label: 'A private message' },
-  { value: 'CHANNEL', label: 'A channel' },
   { value: 'STORY', label: 'A story' },
 ]
 

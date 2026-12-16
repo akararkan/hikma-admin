@@ -14,12 +14,10 @@ const KNOB_FIELDS = [
   { name: 'wAffinity', label: 'Extra points for authors this user interacts with (wAffinity)' },
   { name: 'halfLifePost', label: 'How fast posts get old, in hours (halfLifePost)' },
   { name: 'halfLifeReel', label: 'How fast reels get old, in hours (halfLifeReel)' },
-  { name: 'halfLifeChannel', label: 'How fast channel posts get old, in hours (halfLifeChannel)' },
   { name: 'halfLifeResearch', label: 'How fast research gets old, in hours (halfLifeResearch)' },
   { name: 'halfLifeQuestion', label: 'How fast questions get old, in hours (halfLifeQuestion)' },
   { name: 'boostMutual', label: 'Boost when they follow each other (boostMutual)' },
   { name: 'boostSelf', label: "Boost for the user's own posts (boostSelf)" },
-  { name: 'dampChannel', label: 'Lower channel posts a bit (dampChannel)' },
   { name: 'dampExplore', label: 'Lower explore posts a bit (dampExplore)' },
   { name: 'maxAuthorRun', label: 'Max posts in a row from one author (maxAuthorRun)' },
 ]
@@ -223,7 +221,7 @@ function Explain() {
       <Err e={act.err} />
       {explain && (
         <>
-          <h3>Next feed page ({explain.items?.length ?? 0} items, {explain.liveRailSize ?? 0} live streams on top)</h3>
+          <h3>Next feed page ({explain.items?.length ?? 0} items)</h3>
           <DataTable
             columns={[
               { key: 'rankScore', label: 'Score' },

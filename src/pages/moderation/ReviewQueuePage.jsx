@@ -21,9 +21,7 @@ const TYPE_LABELS = {
   qna_question: 'Question (Q&A)',
   qna_answer: 'Answer (Q&A)',
   chat_message: 'Private chat message',
-  channel: 'Channel',
-  stream_meta: 'Live stream info',
-  live_chat: 'Live stream chat (private)',
+  conversation: 'Group chat (name or description)',
   content_annotation: 'Note on content',
   media_image: 'Image (uploaded picture)',
 }
