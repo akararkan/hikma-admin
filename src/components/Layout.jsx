@@ -40,7 +40,6 @@ const NAV = [
   { to: '/knowledge', label: 'Topic names', roles: [A] },
   { group: 'Chat' },
   { to: '/chat', label: 'Chat overview', roles: [A, M], end: true },
-  { to: '/chat/channels', label: 'Channels', roles: [A, M] },
   { to: '/chat/legal-holds', label: 'Legal holds', roles: [A] },
   { group: 'Photos & videos' },
   { to: '/media', label: 'Uploads', roles: [A], end: true },

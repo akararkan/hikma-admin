@@ -237,22 +237,6 @@ export const ChatApi = {
   messageRequestStats: (params) => get(`${CH}/message-requests/stats`, params),
 }
 
-/* ================= Channels (AdminChannelController) ================= */
-const CN = '/api/v1/admin/channels'
-export const ChannelsApi = {
-  list: (params) => get(CN, params), // q, verified, public, category, ownerId, includeDeleted, page, size
-  detail: (id) => get(`${CN}/${id}`),
-  stats: (id) => get(`${CN}/${id}/stats`),
-  setVerified: (id, verified) => api(`${CN}/${id}/verified`, { method: 'PATCH', params: { verified } }),
-  takedown: (id, body) => post(`${CN}/${id}/takedown`, body || {}),
-  restore: (id) => post(`${CN}/${id}/restore`),
-  unlist: (id, body) => post(`${CN}/${id}/unlist`, body || {}),
-  freeze: (id, body) => post(`${CN}/${id}/freeze`, body || {}),
-  unfreeze: (id) => post(`${CN}/${id}/unfreeze`),
-  inviteLinks: (id) => get(`${CN}/${id}/invite-links`),
-  revokeInvite: (id, inviteId, body) => post(`${CN}/${id}/invite-links/${inviteId}/revoke`, body || {}),
-}
-
 /* ================= Legal holds (LegalHoldController) ================= */
 const LH = '/api/v1/admin/chat/legal-holds'
 export const LegalHoldsApi = {
@@ -398,7 +382,7 @@ export const SearchApi = {
   reindex: (entity, drop) => api(`${SE}/${entity}/reindex`, { method: 'POST', params: { drop } }),
   reindexAll: () => post(`${SE}/reindex-all`),
 }
-export const REINDEX_ENTITIES = ['research', 'posts', 'questions', 'users', 'channels', 'answers', 'sounds']
+export const REINDEX_ENTITIES = ['research', 'posts', 'questions', 'users', 'answers', 'sounds']
 
 /* ================= Operations (AdminOpsController) ================= */
 const O = '/api/v1/admin/ops'

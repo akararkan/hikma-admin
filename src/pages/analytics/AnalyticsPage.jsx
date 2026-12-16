@@ -48,7 +48,7 @@ export default function AnalyticsPage() {
   )
 }
 
-const CONV_TYPE_LABELS = { DIRECT: 'Direct messages (DIRECT)', GROUP: 'Group chats (GROUP)', CHANNEL: 'Channels (CHANNEL)' }
+const CONV_TYPE_LABELS = { DIRECT: 'Direct messages (DIRECT)', GROUP: 'Group chats (GROUP)' }
 
 /** {DIRECT: 8123, ...} → {'Direct messages (DIRECT)': 8123, ...} */
 function relabel(obj, labels) {

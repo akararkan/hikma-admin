@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { ChatApi } from '../../api'
 import { useLoad, useDebounced, pageRows } from '../../util'
-import { DataTable, Pager, Err, Note, Loading, Field, Select, Tabs, KV, Tiles, StatusBadge, Id, PageIntro, HowTo } from '../../components/ui'
+import { DataTable, Pager, Err, Note, Loading, Field, Tabs, KV, Tiles, StatusBadge, Id, PageIntro, HowTo } from '../../components/ui'
 
 export default function ChatPage() {
   const [tab, setTab] = useState('overview')
@@ -12,14 +12,14 @@ export default function ChatPage() {
         lead="See facts and numbers about chats and message requests."
         bullets={[
           'You can see how many chats of each kind exist.',
-          'You can browse groups and channels — names and numbers only.',
+          'You can browse group chats — names and numbers only.',
           'You can spot spam senders in the message-request numbers.',
         ]}
       />
       <Note>Privacy rule: we never show what people wrote. You only see facts and numbers (metadata). Private 1-to-1 chats (DMs) are never listed — only counted.</Note>
       <Tabs tabs={[
         { id: 'overview', label: 'Totals' },
-        { id: 'conversations', label: 'Groups & channels' },
+        { id: 'conversations', label: 'Group chats' },
         { id: 'requests', label: 'Message requests' },
       ]} active={tab} onChange={setTab} />
       {tab === 'overview' && <Overview />}
@@ -36,7 +36,7 @@ function Overview() {
       <HowTo steps={[
         'The tiles show how many chats of each kind exist.',
         '1-to-1 chats (DMs) are only counted. There is no list of them, anywhere.',
-        'Use the other tabs to browse groups and channels and message requests.',
+        'Use the other tabs to browse group chats and message requests.',
       ]} />
       <div className="card">
         <Err e={err} /><Loading on={loading} />
@@ -44,10 +44,9 @@ function Overview() {
           <>
             <Tiles items={[
               ...Object.entries(data.conversationsByType || {}).map(([k, v]) => ({
-                label: k === 'DIRECT' ? '1-to-1 chats (DMs)' : k === 'GROUP' ? 'Group chats' : k === 'CHANNEL' ? 'Channels' : `${k} chats`,
+                label: k === 'DIRECT' ? '1-to-1 chats (DMs)' : k === 'GROUP' ? 'Group chats' : `${k} chats`,
                 value: v,
               })),
-              { label: 'Channels with a verified badge', value: data.verifiedChannels },
               { label: 'Message requests waiting', value: data.pendingMessageRequests },
             ]} />
             <Note>The 1-to-1 (DM) number is a count only. There is no list of DMs anywhere. This protects people's privacy.</Note>
@@ -59,7 +58,7 @@ function Overview() {
 }
 
 function Conversations() {
-  const [f, setF] = useState({ type: 'CHANNEL', q: '', ownerId: '', includeDeleted: false })
+  const [f, setF] = useState({ type: 'GROUP', q: '', ownerId: '', includeDeleted: false })
   const [page, setPage] = useState(0)
   const set = (patch) => { setPage(0); setF((s) => ({ ...s, ...patch })) }
   const df = useDebounced(f, 300)
@@ -70,13 +69,11 @@ function Conversations() {
   return (
     <div>
       <HowTo steps={[
-        'Pick "Group chats" or "Channels" in the first box.',
         'Type part of the name in the search box, if you want. The list updates as you type.',
         'Click "Refresh the list" to load it again.',
         'You see names and numbers only — never message text.',
       ]} />
       <div className="filters">
-        <Field label="Kind"><Select value={f.type} onChange={(v) => set({ type: v || 'CHANNEL' })} options={[{ value: 'GROUP', label: 'Group chats (GROUP)' }, { value: 'CHANNEL', label: 'Channels (CHANNEL)' }]} allowEmpty={false} /></Field>
         <Field label="Name or @name contains"><input value={f.q} onChange={(e) => set({ q: e.target.value })} placeholder="type part of the name" /></Field>
         <Field label="Owner's user id"><input className="w-id" value={f.ownerId} onChange={(e) => set({ ownerId: e.target.value })} /></Field>
         <Field label="Also show removed ones"><input type="checkbox" checked={f.includeDeleted} onChange={(e) => set({ includeDeleted: e.target.checked })} /></Field>
@@ -88,17 +85,14 @@ function Conversations() {
           { key: 'title', label: 'Name' },
           { key: 'handle', label: '@name', render: (r) => r.handle ? `@${r.handle}` : null },
           { key: 'type', label: 'Kind' },
-          { key: 'publicChannel', label: 'Public' },
-          { key: 'verified', label: 'Verified badge' },
           { key: 'memberCount', label: 'Members' },
-          { key: 'postCount', label: 'Posts' },
           { key: 'ownerId', label: 'Owner', render: (r) => <Id v={r.ownerId} /> },
           { key: 'createdAt', label: 'Made on' },
           { key: 'deletedAt', label: 'Removed on' },
         ]}
         rows={pageRows(data)}
         loading={loading}
-        empty="No groups or channels match. Note: 1-to-1 chats (DMs) never show here — that is by design."
+        empty="No group chats match. Note: 1-to-1 chats (DMs) never show here — that is by design."
       />
       <Pager data={data} page={page} onPage={setPage} />
     </div>

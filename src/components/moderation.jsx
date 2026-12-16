@@ -23,7 +23,7 @@ export const STRICT_LABELS = new Set(['threat', 'identity_hate'])
 
 export const ENTITY_TYPES = [
   'post', 'post_comment', 'story', 'story_poll', 'research', 'research_comment',
-  'qna_question', 'qna_answer', 'chat_message', 'channel', 'content_annotation',
+  'qna_question', 'qna_answer', 'chat_message', 'conversation', 'content_annotation',
 ]
 
 /**

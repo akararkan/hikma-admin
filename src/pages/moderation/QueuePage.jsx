@@ -5,7 +5,7 @@ import { useLoad, useAction } from '../../util'
 import { DataTable, Err, Ok, Note, Warn, Field, Select, Badge, StatusBadge, PageIntro, HowTo, JsonBlock, Modal, Id } from '../../components/ui'
 import FormModal from '../../components/FormModal'
 
-const TARGET_TYPES = ['USER', 'POST', 'COMMENT', 'RESEARCH', 'QUESTION', 'ANSWER', 'MESSAGE', 'CHANNEL', 'STORY']
+const TARGET_TYPES = ['USER', 'POST', 'COMMENT', 'RESEARCH', 'QUESTION', 'ANSWER', 'MESSAGE', 'STORY']
 const BULK_ACTIONS = [
   { value: 'TAKEDOWN', label: 'TAKEDOWN — remove posts from the app' },
   { value: 'RESTORE', label: 'RESTORE — put removed posts back' },
