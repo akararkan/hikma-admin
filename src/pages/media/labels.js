@@ -24,4 +24,4 @@ export const TYPE_LABELS = {
 export const TYPE_OPTIONS = Object.entries(TYPE_LABELS)
   .map(([value, label]) => ({ value, label: `${label} (${value})` }))
 
-export const ROLES = ['USER', 'RESEARCHER', 'SCHOLAR', 'MODERATOR', 'SUPPORT', 'ANALYST', 'ADMIN']
+export const ROLES = ['USER', 'ADMIN']

@@ -75,7 +75,7 @@ export default function BlocklistPage() {
       <div className="card">
         <h2>Test some text (safe — changes nothing)</h2>
         <Note>Paste sample text to see which listed words would match it. Nothing is posted or saved.</Note>
-        <textarea value={testText} onChange={(e) => setTestText(e.target.value)} placeholder="Paste sample text here, then click the button…" />
+        <textarea aria-label="Sample text to test" value={testText} onChange={(e) => setTestText(e.target.value)} placeholder="Paste sample text here, then click the button…" />
         <div className="row mt-2">
           <button title="POST /api/v1/admin/content/blocklist/test" disabled={!testText || act.busy} onClick={async () => {
             const r = await act.run(() => ContentApi.blocklistTest(testText))

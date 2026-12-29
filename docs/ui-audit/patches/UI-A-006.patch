@@ -1,0 +1,49 @@
+diff -ruN 5/src/pages/moderation/MediaReviewCasePage.jsx 6/src/pages/moderation/MediaReviewCasePage.jsx
+--- a/src/pages/moderation/MediaReviewCasePage.jsx	2026-12-19 23:30:34
++++ b/src/pages/moderation/MediaReviewCasePage.jsx	2026-12-20 16:34:25
+@@ -84,7 +84,7 @@
+               ['Decided at', fmtDate(data.decidedAt)], ['Decided by', data.reviewer], ['Rules version', data.thresholdVersion != null ? String(data.thresholdVersion) : null],
+               ['Flagged for', (data.categories || []).join(', ')],
+             ]} />
+-            {data.decisionReason && <Note>Reason saved with the last decision: {data.decisionReason}</Note>}
++            {data.decisionReason && <Note>Reason saved with the last decision: <bdi>{data.decisionReason}</bdi></Note>}
+             {data.lastError && <Callout kind="danger" title="Last error from the scan">{data.lastError}</Callout>}
+           </div>
+ 
+@@ -151,7 +151,7 @@
+                     <li key={t.id} className={human ? 'human' : ''}>
+                       <div><strong>{t.action}</strong> {t.fromStatus && t.toStatus ? <span className="muted">{t.fromStatus} → {t.toStatus}</span> : null}</div>
+                       <div className="when">{fmtDate(t.at)} · {t.actor || t.actorType}{t.modelVersion ? ` · model ${t.modelVersion}` : ''}{t.thresholdVersion != null ? ` · rules v${t.thresholdVersion}` : ''}</div>
+-                      {t.reason && <div>{t.reason}</div>}
++                      {t.reason && <div dir="auto">{t.reason}</div>}
+                       {detail?.override === true && <Badge kind="err">override of the system's choice</Badge>}
+                       {sc && <details><summary className="muted">scores at that time</summary><JsonBlock v={sc} /></details>}
+                     </li>
+diff -ruN 5/src/pages/users/UsersListPage.jsx 6/src/pages/users/UsersListPage.jsx
+--- a/src/pages/users/UsersListPage.jsx	2026-10-27 20:54:30
++++ b/src/pages/users/UsersListPage.jsx	2026-12-20 16:34:25
+@@ -85,7 +85,7 @@
+             label: <input type="checkbox" checked={allPicked} onChange={togglePage} title="Pick every user on this page" />,
+             render: (r) => <input type="checkbox" checked={selected.includes(r.id)} onClick={(e) => e.stopPropagation()} onChange={() => toggle(r.id)} />,
+           },
+-          { key: 'username', label: 'User', render: (r) => <span><strong>{r.displayName || r.username}</strong> <span className="muted">@{r.username}</span></span> },
++          { key: 'username', label: 'User', render: (r) => <span><strong><bdi>{r.displayName || r.username}</bdi></strong> <span className="muted">@{r.username}</span></span> },
+           { key: 'email', label: 'Email (partly hidden)' },
+           { key: 'role', label: 'Role', render: (r) => <Badge kind="red">{r.role}</Badge> },
+           { key: 'status', label: 'State', render: (r) => <StatusBadge value={r.status} /> },
+diff -ruN 5/src/styles.css 6/src/styles.css
+--- a/src/styles.css	2026-12-20 16:34:09
++++ b/src/styles.css	2026-12-20 16:34:25
+@@ -1025,6 +1025,12 @@
+ .kv dd { margin: 0; word-break: break-word; padding: 4px 0; border-bottom: 1px solid var(--hairline); }
+ .kv dt:nth-last-of-type(1), .kv dd:last-of-type { border-bottom: none; }
+ 
++/* UI-A-006 — user-written text (names, reasons, previews, report texts, search queries) arrives in Sorani, Arabic,
++   Kurmanji or English. Laid out as LTR paragraphs, Arabic-script text put its punctuation, numbers and @handles on the
++   wrong side. These containers take their direction from their own first strong letter, like dir="auto".
++   (Text inside a cell that starts with Latin — ids, badges, dates — is unaffected.) */
++.table td, .kv dd, .field-text, .case-preview, blockquote { unicode-bidi: plaintext; }
++
+ .muted { color: var(--secondary); }
+ .right { text-align: right; }
+ hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }

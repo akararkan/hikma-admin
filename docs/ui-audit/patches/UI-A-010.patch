@@ -1,0 +1,47 @@
+diff -ruN 9/src/components/Layout.jsx 10/src/components/Layout.jsx
+--- a/src/components/Layout.jsx	2026-12-20 16:33:37
++++ b/src/components/Layout.jsx	2026-12-20 16:35:21
+@@ -3,6 +3,7 @@
+ import { useAuth } from '../auth/AuthContext'
+ import { OpsApi } from '../api'
+ import { subscribeAudit } from '../api/auditStream'
++import { PageErrorBoundary } from './ui'
+ 
+ const A = 'ADMIN', M = 'MODERATOR', S = 'SUPPORT', AN = 'ANALYST'
+ 
+@@ -227,7 +228,7 @@
+           <button className="small danger" title="POST /api/v1/auth/logout-all — revoke every session on every device" onClick={logoutAll}>Log out everywhere</button>
+         </div>
+         <div className="content" id="main-content" key={loc.pathname}>
+-          <Outlet />
++          <PageErrorBoundary><Outlet /></PageErrorBoundary>
+         </div>
+         <footer className="app-foot">
+           <span className="app-foot-name">IRC Admin</span>
+diff -ruN 9/src/components/ui.jsx 10/src/components/ui.jsx
+--- a/src/components/ui.jsx	2026-10-27 20:54:30
++++ b/src/components/ui.jsx	2026-12-20 16:35:21
+@@ -23,6 +23,23 @@
+ export function Warn({ children }) { return children ? <div className="banner warn">⚠ {children}</div> : null }
+ export function Loading({ on }) { return on ? <div className="loading"><span className="spinner" />Loading…</div> : null }
+ 
++/** UI-A-010 — one page failing to render must not unmount the shell (sidebar, top bar, log-out). Layout keys this by
++    path, so moving to another page starts clean. Uses the existing error banner style; no new visual language. */
++export class PageErrorBoundary extends React.Component {
++  constructor(props) { super(props); this.state = { error: null } }
++  static getDerivedStateFromError(error) { return { error } }
++  componentDidCatch(error) { console.error('[page error]', error) } // eslint-disable-line no-console
++  render() {
++    if (!this.state.error) return this.props.children
++    return (
++      <div className="banner error" role="alert">
++        <strong>This page could not be shown.</strong> The rest of the dashboard still works — pick another page from the menu,
++        or reload to try again. ({String(this.state.error?.message || this.state.error)})
++      </div>
++    )
++  }
++}
++
+ /* ---------- page teaching blocks (easy-English) ---------- */
+ /** Top-of-page explainer. Title = the page's plain name; lead = one short
+     sentence saying what the page is for; bullets = "You can …" actions. */

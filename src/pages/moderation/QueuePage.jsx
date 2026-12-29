@@ -32,6 +32,7 @@ export default function QueuePage() {
   const [bulkResults, setBulkResults] = useState(null)
   const [inspect, setInspect] = useState(null)   // full post row from ContentApi.post
   const [removeId, setRemoveId] = useState(null) // post id being removed
+  const [restoreId, setRestoreId] = useState(null) // post id being put back
 
   return (
     <div>
@@ -102,7 +103,7 @@ export default function QueuePage() {
           A wrong id does nothing — you will not see an error.
         </Note>
         <div className="row">
-          <input className="w-id" value={hitId} onChange={(e) => setHitId(e.target.value)} placeholder="hit id (UUID)" />
+          <input className="w-id" aria-label="Hit id" value={hitId} onChange={(e) => setHitId(e.target.value)} placeholder="hit id (UUID)" />
           <button title="POST /api/v1/admin/moderation/queue/keywords/{hitId}/resolve" disabled={!hitId || act.busy}
             onClick={async () => { await act.run(() => ModerationApi.resolveKeywordHit(hitId), 'Done. The hit is off the list.'); setHitId(''); reload() }}>Mark it done</button>
         </div>
@@ -130,7 +131,7 @@ export default function QueuePage() {
             { name: 'action', label: 'What to do *', type: 'select', options: BULK_ACTIONS, required: true },
             { name: 'defaultType', label: 'If a line has no type, treat it as', type: 'select', options: BULK_TARGET_TYPES, value: 'POST' },
             { name: 'targets', label: 'Items * (one per line: TYPE:id or just the id)', type: 'textarea', required: true },
-            { name: 'reason', label: 'Why? (max 500 letters; for SOUND_REJECT this is also the reject reason code)', type: 'textarea' },
+            { name: 'reason', label: 'Why? (max 500 letters; for SOUND_REJECT this is also the reject reason code)', type: 'textarea', required: true },
           ]}
           submitLabel="Run it on all items"
           onSubmit={async (v) => {
@@ -151,18 +152,28 @@ export default function QueuePage() {
             <span>Status: <StatusBadge value={inspect.status} /></span>
             {inspect.status === 'REMOVED'
               ? <button className="small" title="POST /api/v1/admin/content/posts/{postId}/restore" disabled={act.busy}
-                  onClick={async () => { await act.run(() => ContentApi.restorePost(inspect.id), 'The post is back for everyone (PUBLISHED).'); setInspect(null); reload() }}>Put this post back</button>
+                  onClick={() => { setRestoreId(inspect.id); setInspect(null) }}>Put this post back</button>
               : <button className="small danger" onClick={() => { setRemoveId(inspect.id); setInspect(null) }}>Remove this post…</button>}
           </div>
           <JsonBlock v={inspect} />
         </Modal>
+      )}
+      {restoreId && (
+        <FormModal
+          title="Put this post back"
+          intro="The post becomes visible to everyone again, exactly as its author wrote it. You cannot change it. Moderation actions always need a reason; it is saved in the action history."
+          fields={[{ name: 'reason', label: 'Why are you putting it back?', type: 'textarea', required: true }]}
+          submitLabel="Put it back"
+          onSubmit={async (v) => { await ContentApi.restorePost(restoreId, { reason: v.reason }); act.setOk('The post is back for everyone (PUBLISHED).'); reload() }}
+          onClose={() => setRestoreId(null)}
+        />
       )}
       {removeId && (
         <FormModal
           title="Remove this post" danger
           intro="This hides the post from everyone in the app. It is not final — you can put it back later, and likes and comments are kept. The author gets a message with your reason. You will be asked for your password again (step-up)."
           fields={[
-            { name: 'reason', label: 'Why are you removing it? (the author will see this; max 500 letters)', type: 'textarea' },
+            { name: 'reason', label: 'Why are you removing it? (the author will see this; max 500 letters)', type: 'textarea', required: true },
             { name: 'reportId', label: 'Report id (optional — links this action to a report)' },
           ]}
           submitLabel="Remove this post"

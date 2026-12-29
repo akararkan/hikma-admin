@@ -66,7 +66,7 @@ export default function StepUpModal() {
           onChange={setMode}
         />
         <form onSubmit={submit}>
-          <div className="field">
+          <label className="field">
             <span>{mode === 'password' ? 'Your password' : 'The 6-number code from your phone app'}</span>
             <input
               type={mode === 'password' ? 'password' : 'text'}
@@ -75,7 +75,7 @@ export default function StepUpModal() {
               onChange={(e) => setValue(e.target.value)}
               placeholder={mode === 'password' ? '••••••••' : '123456'}
             />
-          </div>
+          </label>
           <Err e={err} />
           <div className="modal-actions">
             <button type="button" className="secondary" onClick={() => finish(false)}>Stop — do not do it</button>

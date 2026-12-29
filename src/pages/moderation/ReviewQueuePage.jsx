@@ -8,7 +8,7 @@ import { QUEUE_ENTITY_TYPES, isRedacted, isImageCase, fmtScore, ReasonBadge, Cou
 import { useAuth } from '../../auth/AuthContext'
 
 const BULK_CAP = 100
-const DECIDERS = ['ADMIN', 'MODERATOR']
+const DECIDERS = ['ADMIN']
 
 /** Plain names for the wire enums. The values sent to the server never change. */
 const TYPE_LABELS = {
@@ -52,7 +52,7 @@ export default function ReviewQueuePage() {
   const nav = useNavigate()
   const { user } = useAuth()
   const canDecide = DECIDERS.includes(user?.role)
-  const gate = canDecide ? undefined : `You need the ADMIN or MODERATOR role to decide. Your role is ${user?.role || 'unknown'}.`
+  const gate = canDecide ? undefined : `Only administrators can decide. Your role is ${user?.role || 'unknown'}.`
 
   const [f, setF] = useState({ status: 'IN_REVIEW', entityType: undefined, slaBreached: undefined, sort: 'risk', pageSize: 50 })
   const [page, setPage] = useState(0)
@@ -172,7 +172,7 @@ export default function ReviewQueuePage() {
           {
             key: '_sel',
             label: <input type="checkbox" checked={allOn} title="Tick every post on this page" onChange={() => setSel(allOn ? [] : pageIds)} />,
-            render: (r) => <input type="checkbox" checked={sel.includes(r.caseId)} onClick={(e) => e.stopPropagation()} onChange={() => toggle(r.caseId)} />,
+            render: (r) => <input type="checkbox" aria-label="Tick this post" checked={sel.includes(r.caseId)} onClick={(e) => e.stopPropagation()} onChange={() => toggle(r.caseId)} />,
           },
           {
             key: 'entity', label: 'What is it', render: (r) => (

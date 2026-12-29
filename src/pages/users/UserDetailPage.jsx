@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { normalizeRole } from '../../roles.js'
 import { useParams, Link } from 'react-router-dom'
 import { UsersApi, SafetyApi, AuditApi } from '../../api'
 import { useLoad, useAction, fmtBytes, pageRows } from '../../util'
@@ -45,7 +46,7 @@ export default function UserDetailPage() {
       ]} />
       <h2>
         {u ? <>{u.displayName || u.username} <span className="muted">@{u.username}</span></> : 'User'}
-        {u && <span style={{ marginLeft: 10 }}><Badge kind="red">{u.role}</Badge> <StatusBadge value={u.status} /></span>}
+        {u && <span style={{ marginLeft: 10 }}><Badge kind="red">{normalizeRole(u.role)}</Badge> <StatusBadge value={u.status} /></span>}
       </h2>
       <div className="page-id">user id: {id}</div>
       <Err e={detail.err} />
@@ -439,9 +440,9 @@ function ActionsTab({ id, u, reload }) {
       </div>
       {modal === 'role' && (
         <FormModal title="Change role" danger
-          intro="The user's badge follows the role by itself. The server asks for your password again."
+          intro="There are two roles: USER and ADMIN. The server asks for your password again."
           fields={[
-            { name: 'role', label: 'New role *', type: 'select', options: ROLES, required: true, value: u?.role },
+            { name: 'role', label: 'New role *', type: 'select', options: ROLES, required: true, value: normalizeRole(u?.role) },
             { name: 'reason', label: 'Why? (optional, up to 500 letters)', type: 'textarea' },
           ]}
           submitLabel="Save the new role (extra password check)"

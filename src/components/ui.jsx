@@ -23,6 +23,23 @@ export function Note({ children }) { return children ? <div className="banner no
 export function Warn({ children }) { return children ? <div className="banner warn">⚠ {children}</div> : null }
 export function Loading({ on }) { return on ? <div className="loading"><span className="spinner" />Loading…</div> : null }
 
+/** UI-A-010 — one page failing to render must not unmount the shell (sidebar, top bar, log-out). Layout keys this by
+    path, so moving to another page starts clean. Uses the existing error banner style; no new visual language. */
+export class PageErrorBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { error: null } }
+  static getDerivedStateFromError(error) { return { error } }
+  componentDidCatch(error) { console.error('[page error]', error) } // eslint-disable-line no-console
+  render() {
+    if (!this.state.error) return this.props.children
+    return (
+      <div className="banner error" role="alert">
+        <strong>This page could not be shown.</strong> The rest of the dashboard still works — pick another page from the menu,
+        or reload to try again. ({String(this.state.error?.message || this.state.error)})
+      </div>
+    )
+  }
+}
+
 /* ---------- page teaching blocks (easy-English) ---------- */
 /** Top-of-page explainer. Title = the page's plain name; lead = one short
     sentence saying what the page is for; bullets = "You can …" actions. */
@@ -110,12 +127,14 @@ export function Id({ v }) {
  * `tall` caps the height and makes the header sticky — for the long queues.
  */
 export function DataTable({ columns, rows, onRow, empty = 'Nothing here yet.', rowKey, loading, tall }) {
+  // UI-A-013 — distinct keys: the loading box, the empty box and the table are three different nodes. Reusing one
+  // <div> for all three made the browser report the arriving table as a large layout shift of that node.
   if (!rows || rows.length === 0) {
-    if (loading) return <div className="empty loading"><span className="spinner" />Loading…</div>
-    return <div className="empty">{empty}</div>
+    if (loading) return <div key="loading" className="empty loading"><span className="spinner" />Loading…</div>
+    return <div key="empty" className="empty">{empty}</div>
   }
   return (
-    <div className={`table-wrap${tall ? ' tall' : ''}`}>
+    <div key="table" className={`table-wrap${tall ? ' tall' : ''}`}>
       <table className="table">
         <thead><tr>{columns.map((c) => <th key={c.key || c.label}>{c.label}</th>)}</tr></thead>
         <tbody>

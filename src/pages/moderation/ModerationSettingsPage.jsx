@@ -38,9 +38,9 @@ function bandsFrom(d) {
 
 export default function ModerationSettingsPage() {
   const { user } = useAuth()
-  const canWrite = user?.role === 'ADMIN' || user?.role === 'MODERATOR'
+  const canWrite = user?.role === 'ADMIN'
   const isAdmin = user?.role === 'ADMIN'
-  const writeTip = canWrite ? undefined : `You need the ADMIN or MODERATOR role. Your role is ${user?.role || 'unknown'}.`
+  const writeTip = canWrite ? undefined : `Only administrators can do this. Your role is ${user?.role || 'unknown'}.`
   const adminTip = isAdmin ? undefined : `Only ADMIN can do this. Your role is ${user?.role || 'unknown'}.`
 
   const { data, err, loading, reload } = useLoad(() => AutoModSettingsApi.settings(), [])
@@ -322,8 +322,8 @@ function ThresholdEditor({ scope, setScope, effective, canWrite, writeTip, onSav
                 <td className="mono">{Number.isFinite(num(r.cur.low)) ? `${fmtScore(r.cur.low)} / ${fmtScore(r.cur.high)}` : <span className="muted">no limits</span>}</td>
                 {/* Locked while the per-type limits are still loading: the reseed effect
                     would silently wipe anything typed against the not-yet-loaded scope. */}
-                <td><input type="number" step="0.01" min="0" max="1" disabled={remote.loading} value={r.p.low} onChange={(e) => setEdge(r.label, 'low', e.target.value)} className="w-num" /></td>
-                <td><input type="number" step="0.01" min="0" max="1" disabled={remote.loading} value={r.p.high} onChange={(e) => setEdge(r.label, 'high', e.target.value)} className="w-num" /></td>
+                <td><input type="number" step="0.01" min="0" max="1" disabled={remote.loading} value={r.p.low} onChange={(e) => setEdge(r.label, 'low', e.target.value)} className="w-num" aria-label={`${r.label}: new low`} /></td>
+                <td><input type="number" step="0.01" min="0" max="1" disabled={remote.loading} value={r.p.high} onChange={(e) => setEdge(r.label, 'high', e.target.value)} className="w-num" aria-label={`${r.label}: new high`} /></td>
                 <td>
                   {r.bad ? <Badge kind="err">must be 0 ≤ low ≤ high ≤ 1</Badge>
                     : r.changed ? <span className="mono">{edgeText(r).join(' · ')}</span>
@@ -349,10 +349,10 @@ function ThresholdEditor({ scope, setScope, effective, canWrite, writeTip, onSav
         which past decisions would flip. It saves nothing and calls no AI. Any edit to the limits, the type
         or the case list makes the test out of date, and Save locks again.
       </Note>
-      <div className="field" style={{ maxWidth: 420 }}>
+      <label className="field" style={{ maxWidth: 420 }}>
         <span>Only test these case ids (one per line — optional)</span>
         <textarea value={caseText} onChange={(e) => setCaseText(e.target.value)} placeholder="leave empty to test all stored cases for this type" />
-      </div>
+      </label>
       <div className="row mt-2">
         <button className="secondary" disabled={!!dryBlock || act.busy} title={dryBlock} onClick={runDry}>Run the safe test {caseIds.length ? `(${caseIds.length} case ids)` : ''}</button>
         <button disabled={!!saveBlock || act.busy} title={saveBlock} onClick={() => setConfirm(true)}>Save the new limits… (extra password check)</button>
@@ -525,7 +525,7 @@ const EMPTY_IMAGE = { enabled: undefined, block: '', review: '', fallback: undef
 /**
  * The NSFW image gate (`image.*` keys). It has no endpoint of its own — every write rides the raw
  * settings key surface, which is ADMIN-only, so this whole editor is ADMIN even though the text
- * editors above allow MODERATOR.
+ * editors above are ADMIN-only too.
  */
 function ImageRules({ image, globalEnabled, isAdmin, adminTip, onSaved, loading }) {
   const act = useAction()

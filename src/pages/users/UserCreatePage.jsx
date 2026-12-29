@@ -120,7 +120,7 @@ function BulkImport() {
         Lines without a password get an invite email instead (a set-password link).
         For engineers: you can also paste a JSON list of full request objects.
       </Note>
-      <textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder={'Alice,Hassan,alice.hassan,alice@example.com,RESEARCHER\nBotan,Karim,botan.karim,botan@example.com'} />
+      <textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder={'Alice,Hassan,alice.hassan,alice@example.com,USER\nBotan,Karim,botan.karim,botan@example.com'} />
       <div className="row mt-2">
         <button onClick={submit} disabled={act.busy} title="POST /api/v1/admin/users/bulk">{act.busy ? 'Adding…' : 'Add all these users (extra password check)'}</button>
       </div>

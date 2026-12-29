@@ -202,7 +202,7 @@ function AssetBrowser({ lockedStatus }) {
       {deleting && (
         <FormModal title="Delete this upload for everyone" danger requireText="DELETE"
           intro="This deletes the file and all its copies for everyone. You cannot undo it. If another upload shares the same file, the shared file itself stays. You will get the extra password check (step-up)."
-          fields={[{ name: 'reason', label: 'Why are you deleting it? (up to 500 letters)', type: 'textarea' }]}
+          fields={[{ name: 'reason', label: 'Why are you deleting it? (required, 5 to 500 letters)', type: 'textarea', required: true }]}
           submitLabel="Delete forever"
           onSubmit={async (v) => { await MediaApi.remove(deleting.id, v.reason); act.setOk('Delete accepted (202). It may take a moment to finish.'); reload() }}
           onClose={() => setDeleting(null)} />

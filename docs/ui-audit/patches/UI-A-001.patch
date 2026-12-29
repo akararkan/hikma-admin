@@ -1,0 +1,41 @@
+diff -ruN 0/src/components/Layout.jsx 1/src/components/Layout.jsx
+--- a/src/components/Layout.jsx	2026-12-20 07:43:27
++++ b/src/components/Layout.jsx	2026-12-20 16:33:37
+@@ -101,7 +101,10 @@
+     const t = setInterval(load, 60_000)
+     return () => { stop = true; clearInterval(t) }
+   }, [user])
+-  if (!health) return null
++  if (user?.role !== 'ADMIN') return null
++  // Reserve the strip while the first health check is in flight (or if it failed), so the top bar
++  // never grows after the first paint (UI-A-001).
++  if (!health) return <div className="chips pending" aria-hidden="true" />
+   return (
+     <div className="chips">
+       {Object.entries(health).map(([dep, v]) => {
+diff -ruN 0/src/styles.css 1/src/styles.css
+--- a/src/styles.css	2026-12-20 08:47:38
++++ b/src/styles.css	2026-12-20 16:33:37
+@@ -498,6 +498,22 @@
+ }
+ @keyframes tickerIn { from { opacity: 0; transform: translateY(3px); } }
+ 
++/* UI-A-001 — the top bar must not change height when its async parts (health chips ~0.7s, audit
++   ticker) arrive: the wrap pushed every page down (CLS up to 1.26). Desktop: one row; the chips
++   scroll inside their own strip and the ticker gives up width instead of wrapping. Phones: the
++   chips own a full-width row that is reserved from the first paint (Layout renders .chips.pending). */
++.topbar > .page-title, .topbar > button { flex: none; }
++.chips { min-width: 0; }
++.chips.pending { min-height: 24px; }
++@media (min-width: 941px) {
++  .topbar { flex-wrap: nowrap; }
++  .topbar .chips { flex: 0 1 auto; flex-wrap: nowrap; overflow-x: auto; }
++  .ticker { flex: 0 1 460px; min-width: 0; }
++}
++@media (max-width: 940px) {
++  .topbar .chips { order: 10; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; }
++}
++
+ /* ============================================================
+    Surfaces — flat panels on warm paper; separation comes from the
+    --bg / --paper shift, not shadow noise (stanford.edu's rule).

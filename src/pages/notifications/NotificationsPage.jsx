@@ -111,7 +111,7 @@ export default function NotificationsPage() {
             You can delete one token here, for example an old or abusive one.
           </Note>
           <div className="row">
-            <input className="w-id" value={tokenId} onChange={(e) => setTokenId(e.target.value)} placeholder="Paste the token row id (UUID) — not the user id" />
+            <input className="w-id" aria-label="Push token row id" value={tokenId} onChange={(e) => setTokenId(e.target.value)} placeholder="Paste the token row id (UUID) — not the user id" />
             <button className="danger" disabled={!tokenId || tokenAct.busy} title="DELETE /api/v1/admin/notifications/push-tokens/{id}" onClick={() => setAskToken(true)}>
               Delete this push token
             </button>

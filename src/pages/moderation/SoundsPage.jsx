@@ -29,7 +29,7 @@ const CATEGORIES = [
   { value: 'ORIGINAL', label: 'ORIGINAL (user-made audio)' },
   { value: 'PLATFORM_MUSIC', label: 'PLATFORM_MUSIC (our official music)' },
 ]
-const WRITERS = ['ADMIN', 'MODERATOR']
+const WRITERS = ['ADMIN']
 const PAGE_SIZES = ['10', '20', '50', '100']
 
 /* Mirrors the server's accept rule for the multipart upload: an `audio/*` content type (plus
@@ -145,7 +145,7 @@ export default function SoundsPage() {
 function Catalog() {
   const { user } = useAuth()
   const canWrite = WRITERS.includes(user?.role)
-  const gate = canWrite ? undefined : `You need the ADMIN or MODERATOR role to change sounds. Your role is ${user?.role || 'unknown'}.`
+  const gate = canWrite ? undefined : `Only administrators can change sounds. Your role is ${user?.role || 'unknown'}.`
 
   const counts = useLoad(() => SoundsApi.statusCounts(), [])
   const [status, setStatus] = useState('APPROVED')
@@ -469,7 +469,7 @@ function SoundDrawer({ detail, onClose, canWrite, gate, act, onModal, onTrending
 function AddToLibrary() {
   const { user } = useAuth()
   const canWrite = WRITERS.includes(user?.role)
-  const gate = canWrite ? undefined : `You need the ADMIN or MODERATOR role to add sounds. Your role is ${user?.role || 'unknown'}.`
+  const gate = canWrite ? undefined : `Only administrators can add sounds. Your role is ${user?.role || 'unknown'}.`
   // One action state per card, so each card's banner sits under the button that caused it.
   const linkAct = useAction()
   const importAct = useAction()
@@ -868,7 +868,7 @@ function TrendingBoard() {
 function IndexHealth() {
   const act = useAction()
   const { user } = useAuth()
-  // The rest of this page is ADMIN|MODERATOR, but the reindex is a search-ops route and those are
+  // The whole page is ADMIN-only; the reindex is a search-ops route and those are
   // ADMIN-only — a moderator here would otherwise get an enabled button that 403s.
   const canReindex = user?.role === 'ADMIN'
   const gate = canReindex ? undefined : `Only the ADMIN role can rebuild the search list. Your role is ${user?.role || 'unknown'}.`

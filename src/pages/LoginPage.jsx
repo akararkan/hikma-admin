@@ -74,9 +74,9 @@ export default function LoginPage() {
     <div className="login-wrap">
       <div className="login-hero">
         <div className="hero-kicker">Islamic Research Community</div>
-        <h1>IRC Admin<br />Dashboard</h1>
+        <h1>Nibras Admin<br />Dashboard</h1>
         <p className="hero-lede">
-          This is the control room for the IRC app. Here the team looks after
+          This is the control room for the Nibras app. Here the team looks after
           users, checks content, keeps people safe, and watches the system.
         </p>
         <ul className="hero-list">
@@ -92,7 +92,7 @@ export default function LoginPage() {
             <p className="login-sub">
               Your password was right. This account also asks for a 6-number code.
             </p>
-            <div className="field">
+            <label className="field">
               <span>The 6-number code from your phone app</span>
               <input
                 value={code}
@@ -102,7 +102,7 @@ export default function LoginPage() {
                 inputMode={/^\d*$/.test(code) ? 'numeric' : 'text'}
                 placeholder="123456"
               />
-            </div>
+            </label>
             <Note>
               No phone with you? Type one of your saved recovery codes in the same box.
               Each recovery code works one time only.
@@ -121,15 +121,15 @@ export default function LoginPage() {
         ) : (
           <form className="login-card" onSubmit={submitPassword}>
             <h2>Sign in</h2>
-            <p className="login-sub">For the team only — Admin · Moderator · Support · Analyst</p>
-            <div className="field">
+            <p className="login-sub">For administrators only</p>
+            <label className="field">
               <span>Your username or email</span>
               <input value={username} onChange={(e) => setUsername(e.target.value)} autoFocus autoComplete="username" placeholder="you@example.com" />
-            </div>
-            <div className="field">
+            </label>
+            <label className="field">
               <span>Your password</span>
               <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" placeholder="••••••••" />
-            </div>
+            </label>
             <Err e={err} />
             <button type="submit" disabled={busy || !username || !password}>
               {busy ? 'Signing in…' : 'Sign in'}

@@ -1,0 +1,44 @@
+diff -ruN 12/src/components/ui.jsx 13/src/components/ui.jsx
+--- a/src/components/ui.jsx	2026-12-20 16:35:21
++++ b/src/components/ui.jsx	2026-12-20 17:01:41
+@@ -127,12 +127,14 @@
+  * `tall` caps the height and makes the header sticky — for the long queues.
+  */
+ export function DataTable({ columns, rows, onRow, empty = 'Nothing here yet.', rowKey, loading, tall }) {
++  // UI-A-013 — distinct keys: the loading box, the empty box and the table are three different nodes. Reusing one
++  // <div> for all three made the browser report the arriving table as a large layout shift of that node.
+   if (!rows || rows.length === 0) {
+-    if (loading) return <div className="empty loading"><span className="spinner" />Loading…</div>
+-    return <div className="empty">{empty}</div>
++    if (loading) return <div key="loading" className="empty loading"><span className="spinner" />Loading…</div>
++    return <div key="empty" className="empty">{empty}</div>
+   }
+   return (
+-    <div className={`table-wrap${tall ? ' tall' : ''}`}>
++    <div key="table" className={`table-wrap${tall ? ' tall' : ''}`}>
+       <table className="table">
+         <thead><tr>{columns.map((c) => <th key={c.key || c.label}>{c.label}</th>)}</tr></thead>
+         <tbody>
+diff -ruN 12/src/styles.css 13/src/styles.css
+--- a/src/styles.css	2026-12-20 16:35:33
++++ b/src/styles.css	2026-12-20 17:05:07
+@@ -348,6 +348,10 @@
+ 
+ /* ---- main column ---- */
+ .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
++/* UI-A-013 — while a page still shows its loading indicator, the content column fills the viewport so the footer
++   waits below the fold instead of being seen jumping down when the data arrives (worst on short landscape phones).
++   Once loaded, the page is laid out exactly as before. */
++.content:has(.loading) { min-height: calc(100vh - 54px); min-height: calc(100dvh - 54px); }
+ .topbar {
+   display: flex;
+   align-items: center;
+@@ -651,6 +655,8 @@
+ }
+ /* honest first load: the empty box may show a spinner, never "no results" */
+ .empty.loading {
++  /* UI-A-013 — a list's loading box reserves roughly a short table, so what sits below it moves less when rows arrive. */
++  min-height: 200px;
+   border-style: solid;
+   border-color: var(--border);
+   display: flex;

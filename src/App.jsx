@@ -22,6 +22,9 @@ import AutoModHealthPage from './pages/moderation/AutoModHealthPage'
 import ModerationSettingsPage from './pages/moderation/ModerationSettingsPage'
 import DatasetPage from './pages/moderation/DatasetPage'
 import ModelRegistryPage from './pages/moderation/ModelRegistryPage'
+import MediaReviewPage from './pages/moderation/MediaReviewPage'
+import MediaReviewCasePage from './pages/moderation/MediaReviewCasePage'
+import SecondOpinionPage from './pages/moderation/SecondOpinionPage'
 
 import ReportsPage from './pages/safety/ReportsPage'
 import ReportDetailPage from './pages/safety/ReportDetailPage'
@@ -35,18 +38,22 @@ import TagsPage from './pages/tags/TagsPage'
 import KnowledgePage from './pages/knowledge/KnowledgePage'
 
 import ChatPage from './pages/chat/ChatPage'
+import ChatReportsPage from './pages/chat/ChatReportsPage'
 import LegalHoldsPage from './pages/chat/LegalHoldsPage'
 
 import MediaPage from './pages/media/MediaPage'
 import StoragePage from './pages/media/StoragePage'
+import PipelinesPage from './pages/media/PipelinesPage'
 
 import NotificationsPage from './pages/notifications/NotificationsPage'
 import AnnouncementsPage from './pages/notifications/AnnouncementsPage'
 import EmailPage from './pages/notifications/EmailPage'
 
 import SearchOpsPage from './pages/search/SearchOpsPage'
+import TagSearchAdminPage from './pages/search/TagSearchAdminPage'
 import FeedPage from './pages/feed/FeedPage'
 import SuggestionsPage from './pages/feed/SuggestionsPage'
+import FeedV2Page from './pages/feed/FeedV2Page'
 
 import LogsPage from './pages/logs/LogsPage'
 import AuditPage from './pages/logs/AuditPage'
@@ -54,6 +61,7 @@ import AnalyticsPage from './pages/analytics/AnalyticsPage'
 import OpsPage from './pages/ops/OpsPage'
 import ActivityPage from './pages/activity/ActivityPage'
 import DiscoveryPage from './pages/discovery/DiscoveryPage'
+import ErasurePage from './pages/discovery/ErasurePage'
 
 function RequireAuth({ children }) {
   const { user } = useAuth()
@@ -92,6 +100,10 @@ export default function App() {
           {/* automated text moderation — the classifier's own surface */}
           <Route path="/moderation/review" element={<ReviewQueuePage />} />
           <Route path="/moderation/review/:caseId" element={<ReviewCasePage />} />
+          {/* new photo/video workflow: scan before publish, human review, appeals */}
+          <Route path="/moderation/media-review" element={<MediaReviewPage />} />
+          <Route path="/moderation/media-review/:id" element={<MediaReviewCasePage />} />
+          <Route path="/moderation/second-opinion" element={<SecondOpinionPage />} />
           <Route path="/moderation/health" element={<AutoModHealthPage />} />
           <Route path="/moderation/settings" element={<ModerationSettingsPage />} />
           <Route path="/moderation/dataset" element={<DatasetPage />} />
@@ -110,9 +122,12 @@ export default function App() {
 
           <Route path="/chat" element={<ChatPage />} />
           <Route path="/chat/legal-holds" element={<LegalHoldsPage />} />
+          <Route path="/chat/reports" element={<ChatReportsPage />} />
+          <Route path="/search/tags" element={<TagSearchAdminPage />} />
 
           <Route path="/media" element={<MediaPage />} />
           <Route path="/media/storage" element={<StoragePage />} />
+          <Route path="/media/pipelines" element={<PipelinesPage />} />
 
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/notifications/announcements" element={<AnnouncementsPage />} />
@@ -121,6 +136,7 @@ export default function App() {
           <Route path="/search" element={<SearchOpsPage />} />
           <Route path="/feed" element={<FeedPage />} />
           <Route path="/feed/suggestions" element={<SuggestionsPage />} />
+          <Route path="/feed/v2" element={<FeedV2Page />} />
 
           <Route path="/logs" element={<LogsPage />} />
           <Route path="/logs/audit" element={<AuditPage />} />
@@ -128,6 +144,7 @@ export default function App() {
           <Route path="/ops" element={<OpsPage />} />
           <Route path="/activity" element={<ActivityPage />} />
           <Route path="/discovery" element={<DiscoveryPage />} />
+          <Route path="/privacy/erasure" element={<ErasurePage />} />
 
           <Route path="*" element={<div><h1>Page not found</h1><p className="muted">This page does not exist. Please pick a page from the menu on the left.</p></div>} />
         </Route>

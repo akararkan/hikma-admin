@@ -69,7 +69,7 @@ export const ContentApi = {
   posts: (params) => get(`${C}/posts`, params), // authorId!, status, cursor, pageSize
   post: (postId) => get(`${C}/posts/${postId}`),
   removePost: (postId, body) => post(`${C}/posts/${postId}/remove`, body || {}),
-  restorePost: (postId) => post(`${C}/posts/${postId}/restore`),
+  restorePost: (postId, body) => post(`${C}/posts/${postId}/restore`, body || {}), // {reason} — every moderation action carries one
   deleteComment: (commentId, body) => del(`${C}/comments/${commentId}`, body || {}),
   deleteStory: (storyId, body) => del(`${C}/stories/${storyId}`, body || {}),
   unpinHighlight: (highlightId, storyId, body) => del(`${C}/highlights/${highlightId}/stories/${storyId}`, body || {}),
@@ -92,7 +92,7 @@ export const ModerationApi = {
    The classifier's queue. Deliberately NOT the reports inbox above: that one asks "was this report
    valid?" about live content; this one asks "is this over the line?" about content nobody but its
    author has seen, so deciding it releases or buries rather than takes down.
-   ADMIN, MODERATOR (metrics also ANALYST). Docs: docs/moderation/api.md §1. */
+   ADMIN only (there are two platform roles: USER | ADMIN). Docs: docs/moderation/api.md §1. */
 export const AutoModApi = {
   // status(IN_REVIEW) | entityType | slaBreached | sort(risk|oldest) | page | pageSize
   review: (params) => get(`${M}/review`, params),
@@ -104,7 +104,7 @@ export const AutoModApi = {
 }
 
 /* ================= Automated moderation — policy settings (AdminModerationSettingsController) =================
-   ADMIN, MODERATOR; the raw/reset kill-switch layer is ADMIN only. */
+   ADMIN only. */
 export const AutoModSettingsApi = {
   settings: () => get(`${M}/settings`),                                  // overrides + resolved `effective` + model health
   thresholds: (entityType) => get(`${M}/settings/thresholds`, { entityType }),
@@ -117,7 +117,7 @@ export const AutoModSettingsApi = {
 }
 
 /* ================= Automated moderation — dataset & model registry (AdminModerationModelController) =================
-   ADMIN class-level; dataset reads/writes also MODERATOR, `versions` also ANALYST. */
+   ADMIN only. */
 export const AutoModModelApi = {
   examples: (params) => get(`${M}/model/training-examples`, params),     // source, page, pageSize
   addExample: (body) => post(`${M}/model/training-examples`, body),      // {text, labels, note} — dedup on normalized SHA-256
@@ -143,7 +143,7 @@ export const AutoModModelApi = {
   promote: (id, force) => post(`${M}/model/versions/${id}/promote`, { force: !!force }), // step-up; reloads container first
   shadow: (id) => post(`${M}/model/versions/${id}/shadow`),
   rollback: () => post(`${M}/model/rollback`),                           // step-up; re-promotes the newest RETIRED
-  scoreProbe: (text) => post(`${M}/model/score-probe`, { text }),        // ADMIN | MODERATOR
+  scoreProbe: (text) => post(`${M}/model/score-probe`, { text }),        // ADMIN
 }
 
 /* ================= Safety & reports (AdminSafetyController) ================= */
@@ -193,8 +193,8 @@ const Q = '/api/v1/admin/qna'
 export const QnaApi = {
   questions: (params) => get(`${Q}/questions`, params), // status, authorId, q, unanswered, lockedOnly, page, size
   close: (id, reason) => post(`${Q}/questions/${id}/close`, { reason }),
-  reopen: (id) => post(`${Q}/questions/${id}/reopen`),
-  archive: (id) => post(`${Q}/questions/${id}/archive`),
+  reopen: (id, reason) => post(`${Q}/questions/${id}/reopen`, { reason }),
+  archive: (id, reason) => post(`${Q}/questions/${id}/archive`, { reason }),
   deleteQuestion: (id, reason) => del(`${Q}/questions/${id}`, { reason }),
   deleteAnswer: (answerId, reason) => del(`${Q}/answers/${answerId}`, { reason }),
 }
@@ -237,6 +237,35 @@ export const ChatApi = {
   messageRequestStats: (params) => get(`${CH}/message-requests/stats`, params),
 }
 
+/* ================= Chat operations (AdminChatOpsController, BF1) =================
+   ADMIN only. Mutations take {reason} and are audited server-side.
+   Nothing here returns file bytes, message text or coordinates. */
+export const ChatOpsApi = {
+  liveStats: () => get(`${CH}/live-locations/stats`), // → {activeSessions, activeUsers, endedLast24h}
+  stopLiveForUser: (userId, reason) => post(`${CH}/live-locations/users/${userId}/stop`, { reason }), // → {ended}
+  stopLiveForConversation: (conversationId, reason) => post(`${CH}/live-locations/conversations/${conversationId}/stop`, { reason }), // → {ended}
+  attachment: (id) => get(`${CH}/attachments/${id}`), // → {attachment: AttachmentView, uploaderId, messageId, scanResult, viewOnce, deletedAt}
+  takeDown: (id, reason) => post(`${CH}/attachments/${id}/take-down`, { reason }), // → {attachmentId, takenDown}
+  groupAudit: (conversationId, params) => get(`${CH}/groups/${conversationId}/audit`, params), // before (id), limit → [AuditRow]
+  config: () => get(`${CH}/config`), // ADMIN → {media, groups, extras, workerLane}
+  reindexJobs: () => get(`${CH}/search/reindex`), // ADMIN → [Job]
+  reindexStart: (perSecond) => api(`${CH}/search/reindex`, { method: 'POST', body: perSecond ? { perSecond } : {} }), // 202 Job; 409 JOB_ALREADY_RUNNING
+  reindexControl: (jobId, action, perSecond) => api(`${CH}/search/reindex/${jobId}/${action}`, { method: 'POST', body: perSecond ? { perSecond } : {} }), // pause|resume|cancel|rate → {changed, job}
+}
+
+/* ================= Account erasure (AdminErasureController) — ADMIN only, status only ================= */
+const ER = '/api/v1/admin/privacy/erasure'
+export const ErasureApi = {
+  overview: (limit) => get(ER, { limit }), // → {counts:{PENDING,RUNNING,RETRY,DONE,FAILED}, open:[OpenRun]}
+  user: (userId) => get(`${ER}/users/${userId}`), // → {userId, steps:[{userId,phase,step,status,attempts,lastError}]}
+  retry: (userId, phase, reason) => post(`${ER}/users/${userId}/${phase}/retry`, { reason }), // DEACTIVATE|ERASE
+}
+
+/* What the apps are told about upload paths and limits (MediaCapabilitiesController) — the signed-in admin's own view. */
+export const CapabilitiesApi = {
+  get: () => get('/api/v1/media/capabilities'),
+}
+
 /* ================= Legal holds (LegalHoldController) ================= */
 const LH = '/api/v1/admin/chat/legal-holds'
 export const LegalHoldsApi = {
@@ -248,7 +277,8 @@ export const LegalHoldsApi = {
 }
 
 /* ================= Sounds (AdminSoundController) =================
-   ADMIN or MODERATOR at the class level; takedown and hard-delete additionally step up.
+   ADMIN at the class level; takedown and hard-delete additionally step up. These are MODERATION actions
+   (take down / restore with a reason) — the panel never edits what a user published.
    Sounds are admin-curated only since 2026-08-08 — `create` and `importOfficial` are the only
    ways into the library and both land straight on APPROVED. The legacy `POST /api/v1/sounds`
    upload alias is deprecated and deliberately absent here: the dashboard must not call it. */
@@ -383,6 +413,121 @@ export const SearchApi = {
   reindexAll: () => post(`${SE}/reindex-all`),
 }
 export const REINDEX_ENTITIES = ['research', 'posts', 'questions', 'users', 'answers', 'sounds']
+
+/* ================= Nibras ops added this release: media review, second opinion, pipelines, feed v2 =================
+   Paths, roles and payload shapes follow the backend controllers (WorkflowAdminController, SafetyAdminController,
+   ImageAdminController, VideoAdminController, FeedAdminController, AdminReelsController, VideoController#limits). */
+
+/* Media moderation workflow — ADMIN only. {id} is the MEDIA ASSET id. */
+const MW = '/api/v1/admin/moderation'
+export const MediaWorkflowApi = {
+  list: (params) => get(MW, params), // status, category, surface, modelsAgree, appeal, olderThanMinutes, page, size → {items,total,page,size}
+  detail: (id) => get(`${MW}/${id}`),
+  decide: (id, body) => post(`${MW}/${id}/decision`, body), // {action: APPROVE|REJECT|RETRY, reason (>=5 chars), version}
+  stats: (days) => get(`${MW}/workflow/stats`, { days }),
+  health: () => get(`${MW}/workflow/health`),
+  backfill: (limit) => api(`${MW}/workflow/backfill`, { method: 'POST', params: { limit } }),
+}
+
+/* Second opinion (ShieldGemma 2 + fusion) — ADMIN only. {assetId} is the media asset id. */
+const SO = `${MW}/safety`
+export const SecondOpinionApi = {
+  list: (params) => get(SO, params), // state, surface, category, modelsAgree, modelVersion, page, size → {items,page,size}
+  detail: (assetId) => get(`${SO}/${assetId}`),
+  labels: (assetId, body) => post(`${SO}/${assetId}/labels`, body), // {revision, labels:[{category, verdict}]}
+  reevaluate: (assetId) => post(`${SO}/${assetId}/reevaluate`),
+  reevaluateBatch: (params) => api(`${SO}/reevaluate`, { method: 'POST', params }), // state, limit
+  rescan: (assetId) => post(`${SO}/${assetId}/rescan`),
+  stats: (days) => get(`${SO}/stats`, { days }),
+  health: () => get(`${SO}/health`),
+  config: () => get(`${SO}/config`),
+}
+
+/* Image + video pipelines — ADMIN only. */
+const IMGP = '/api/v1/admin/media/images'
+export const ImagePipelineApi = {
+  stats: () => get(`${IMGP}/stats`),
+  reprocess: (id) => post(`${IMGP}/${id}/reprocess`),
+  backfill: (params) => api(`${IMGP}/backfill`, { method: 'POST', params }), // limit, after
+  dlqReplay: (max) => api(`${IMGP}/dlq/replay`, { method: 'POST', params: { max } }),
+}
+const VIDP = '/api/v1/admin/media/videos'
+export const VideoPipelineApi = {
+  stats: () => get(`${VIDP}/stats`),
+  reprocess: (id) => post(`${VIDP}/${id}/reprocess`),
+  promote: (id) => post(`${VIDP}/${id}/promote`),
+  pauseBackfill: () => post(`${VIDP}/backfill/pause`),
+  resumeBackfill: () => post(`${VIDP}/backfill/resume`),
+  backfill: (params) => api(`${VIDP}/backfill`, { method: 'POST', params }), // limit, after
+  dlqReplay: (max) => api(`${VIDP}/dlq/replay`, { method: 'POST', params: { max } }),
+}
+/* Caption tracks of ANY video — ADMIN only; every change needs a reason and is audited (VIDEO_CAPTION). */
+export const CAPTION_LANGUAGES = [
+  { code: 'ckb', label: 'Kurdish (Sorani)' }, { code: 'kmr', label: 'Kurdish (Kurmanji)' },
+  { code: 'ar', label: 'Arabic' }, { code: 'en', label: 'English' },
+]
+export const VideoCaptionAdminApi = {
+  list: (videoId) => get(`${VIDP}/${videoId}/captions`), // → [{language,label,sizeBytes,source,createdBy,writtenByOwner,updatedAt}]
+  read: (videoId, lang) => api(`${VIDP}/${videoId}/captions/${lang}`, { blob: true }), // → {blob} text/vtt
+  // No `replace`/write call: captions are the owner's publication. Admins read and take down only.
+  remove: (videoId, lang, reason) => api(`${VIDP}/${videoId}/captions/${lang}`, { method: 'DELETE', params: { reason } }), // → {deleted}
+}
+/** The per-use-case upload limit clients pre-check against (any signed-in user may read it). */
+export const VideoLimitsApi = {
+  get: (useCase) => get('/api/v1/media/videos/limits', { useCase }), // → {enforced,maxBytes,maxDisplay,maxDurationSeconds,pipelineMode}
+}
+export const VIDEO_USE_CASES = ['reel', 'post', 'story', 'chat', 'research']
+
+/* Feed v2 + Reels test pools — ADMIN only. */
+const FV2 = '/api/v1/admin/feed/v2'
+export const FeedV2Api = {
+  config: () => get(`${FV2}/config`),
+  metrics: (hours) => get(`${FV2}/metrics`, { hours }),
+  backfill: (params) => api(`${FV2}/backfill`, { method: 'POST', params }), // days, limit
+}
+const RP = '/api/v1/admin/reels/test-pools'
+export const ReelPoolsApi = {
+  list: (params) => get(RP, params), // stage, held, limit → bare array of PoolRow
+  hold: (reelId, reason) => api(`${RP}/${reelId}/hold`, { method: 'POST', params: { reason } }),
+  release: (reelId) => post(`${RP}/${reelId}/release`),
+}
+
+/* ================= Tags + search engine (TagSearchAdminController, TagPageController) =================
+   ADMIN only (class-level). Paths follow the controller code; `alias` is a normalized alias key (may be Arabic script),
+   so it is URL-encoded. NOTE: the legacy ES-ops controller (SearchApi above) shares the `/api/v1/admin/search` prefix. */
+const TS = '/api/v1/admin/search'
+export const TagSearchApi = {
+  tags: (params) => get(`${TS}/tags`, params), // status, q, page, size → bare array of {id,canonical_key,loose_key,display_name,kind,language,status,merged_into,created_at,post_count}
+  setStatus: (id, status, reason) => post(`${TS}/tags/${id}/status`, { status, reason }), // ACTIVE|PENDING_REVIEW|RESTRICTED|HIDDEN|BANNED
+  merge: (fromId, intoId, reason) => post(`${TS}/tags/merge`, { fromId, intoId, reason }), // → {reindexed}
+  setDescription: (id, description) => patch(`${TS}/tags/${id}/description`, description), // {en?,ar?,ckb?,kmr?}
+  audit: (params) => get(`${TS}/tags/audit`, params), // tagId?, limit
+  aliases: (params) => get(`${TS}/aliases`, params), // pending (default true), limit
+  proposeAlias: (body) => post(`${TS}/aliases`, body), // {tagId, alias, kind, approve}
+  approveAlias: (alias) => post(`${TS}/aliases/${encodeURIComponent(alias)}/approve`),
+  rejectAlias: (alias) => del(`${TS}/aliases/${encodeURIComponent(alias)}`),
+  trendingHeld: () => get(`${TS}/trending`),
+  setTrending: (tagId, language, state) => post(`${TS}/trending/${tagId}`, { language, state }), // PINNED|SUPPRESSED|AUTO|HELD
+  refreshTrending: () => post(`${TS}/trending/refresh`),
+  quality: (days) => get(`${TS}/quality`, { days }),
+  judgments: (limit) => get(`${TS}/judgments`, { limit }),
+  judge: (body) => post(`${TS}/judgments`, body), // {query, language, contentType, contentId(UUID), grade 0..3, synthetic}
+  reindexStatus: () => get(`${TS}/reindex`),
+  reindexStart: (fresh) => api(`${TS}/reindex`, { method: 'POST', params: { fresh } }),
+  reindexPause: () => post(`${TS}/reindex/pause`),
+  reconcile: (maxRepairs) => api(`${TS}/reconcile`, { method: 'POST', params: { maxRepairs } }), // → {checked,shouldNotExist,stale,missing,repaired,overThreshold}
+  reindexOne: (postId) => post(`${TS}/index/${postId}`),
+  refreshPeople: () => post(`${TS}/people/refresh`),
+  refreshSuggestions: () => post(`${TS}/suggestions/refresh`),
+  addSensitive: (term, supportKey) => post(`${TS}/sensitive-terms`, { term, supportKey }),
+  removeSensitive: (term) => api(`${TS}/sensitive-terms`, { method: 'DELETE', params: { term } }),
+  sensitiveTerms: () => get(`${TS}/sensitive-terms`), // → {terms:[{term,supportKey,source:CONFIG|ADMIN,createdAt}], supportCards:{key:{lang:{title,body,linkUrl,linkLabel}}}, languages}
+  saveSupportCard: (key, byLang) => put(`${TS}/support-cards/${encodeURIComponent(key)}`, byLang), // {en|ar|ckb|kmr: {title,body,linkUrl,linkLabel} | null}
+  health: () => get(`${TS}/engine-health`), // TagSearchAdminController; legacy /health stays with the ES-ops controller
+  config: () => get(`${TS}/config`),
+  /** The public tag header (related tags, count). 404 for HIDDEN / BANNED tags. */
+  tagPage: (key) => get(`/api/v1/tags/${encodeURIComponent(key)}`),
+}
 
 /* ================= Operations (AdminOpsController) ================= */
 const O = '/api/v1/admin/ops'

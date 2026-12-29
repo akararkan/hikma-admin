@@ -87,8 +87,8 @@ export default function EmailPage() {
       <div className="card">
         <h2>Send a test email to me</h2>
         <Note>The test email goes only to your own admin address. The subject will start with [TEST].</Note>
-        <div className="field"><span>Subject</span><input value={subject} onChange={(e) => setSubject(e.target.value)} /></div>
-        <div className="field mt-2"><span>Message</span><textarea value={body} onChange={(e) => setBody(e.target.value)} /></div>
+        <label className="field"><span>Subject</span><input value={subject} onChange={(e) => setSubject(e.target.value)} /></label>
+        <label className="field mt-2"><span>Message</span><textarea value={body} onChange={(e) => setBody(e.target.value)} /></label>
         <button className="mt-2" disabled={act.busy || !subject || !body} title="POST /api/v1/admin/notifications/email/test" onClick={async () => {
           const r = await act.run(() => NotificationsApi.emailTest(subject, body), null)
           if (r) act.setOk(r.enabled

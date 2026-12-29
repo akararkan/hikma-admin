@@ -369,10 +369,10 @@ function Redis() {
       <div className="card">
         <h2>Delete cached data (flush)</h2>
         <Warn>Deleting cached data makes the app slower for a short time while the cache rebuilds. Login and security data can never be deleted here — the server blocks it.</Warn>
-        <div className="field">
+        <label className="field">
           <span>Which cache to delete</span>
           <Select value={prefix} onChange={(v) => setPrefix(v || '')} options={FLUSHABLE} emptyLabel="(pick a cache)" />
-        </div>
+        </label>
         <button className="danger mt-2" title="DELETE /api/v1/admin/ops/redis/keys?prefix=" disabled={!prefix || act.busy} onClick={() => setConfirm(true)}>Delete this cache…</button>
         <Err e={act.err} /><Ok msg={act.ok} />
         {confirm && (

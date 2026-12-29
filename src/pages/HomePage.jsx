@@ -3,12 +3,12 @@ import { Link } from 'react-router-dom'
 import { AnalyticsApi, OpsApi } from '../api'
 import { subscribeAudit } from '../api/auditStream'
 import { useLoad, fmtNum, fmtBytes } from '../util'
-import { Tiles, DataTable, Err, Loading, Note, KV, StatusBadge, PageIntro, HowTo } from '../components/ui'
+import { Tiles, DataTable, Err, Note, KV, StatusBadge, PageIntro, HowTo } from '../components/ui'
 import { useAuth } from '../auth/AuthContext'
 
 export default function HomePage() {
   const { user } = useAuth()
-  const canAnalytics = ['ADMIN', 'ANALYST'].includes(user?.role)
+  const canAnalytics = user?.role === 'ADMIN'
   const overview = useLoad(() => canAnalytics ? AnalyticsApi.overview() : Promise.resolve(null), [canAnalytics])
   const health = useLoad(() => user?.role === 'ADMIN' ? OpsApi.health() : Promise.resolve(null), [user?.role])
   const [audit, setAudit] = useState({ rows: [], status: 'idle' })
@@ -37,18 +37,19 @@ export default function HomePage() {
         'Everything you do here is written down in "Admin action history". Nothing is secret.',
       ]} />
       <Err e={overview.err} />
-      <Loading on={overview.loading && canAnalytics} />
-      {o && (
+      {/* UI-A-012 — the tile grid is drawn while the numbers load (values "—"), so the cards below never jump
+          when the numbers arrive. Same tiles, same labels; only the values fill in. */}
+      {(o || (overview.loading && canAnalytics)) && (
         <Tiles items={[
-          { label: 'All users', value: fmtNum(o.totalUsers) },
-          { label: 'New users today', value: fmtNum(o.signupsToday) },
-          { label: 'Used the app today', value: fmtNum(o.dauToday) },
-          { label: 'Used the app this month', value: o.mau30d === -1 ? 'not ready' : fmtNum(o.mau30d) },
-          { label: 'Online right now', value: fmtNum(o.onlineNow) },
-          { label: 'Reports waiting', value: fmtNum(o.openReports), sub: `${fmtNum(o.appealBacklog)} appeals waiting` },
-          { label: 'Research papers live', value: fmtNum(o.publishedResearch), sub: `${fmtNum(o.totalResearch)} in total` },
-          { label: 'Questions asked', value: fmtNum(o.questions) },
-          { label: 'Storage used', value: fmtBytes(o.storageBytes) },
+          { label: 'All users', value: o ? fmtNum(o?.totalUsers) : '—' },
+          { label: 'New users today', value: o ? fmtNum(o?.signupsToday) : '—' },
+          { label: 'Used the app today', value: o ? fmtNum(o?.dauToday) : '—' },
+          { label: 'Used the app this month', value: o ? o?.mau30d === -1 ? 'not ready' : fmtNum(o?.mau30d) : '—' },
+          { label: 'Online right now', value: o ? fmtNum(o?.onlineNow) : '—' },
+          { label: 'Reports waiting', value: o ? fmtNum(o?.openReports) : '—', sub: o ? `${fmtNum(o?.appealBacklog)} appeals waiting` : '—' },
+          { label: 'Research papers live', value: o ? fmtNum(o?.publishedResearch) : '—', sub: o ? `${fmtNum(o?.totalResearch)} in total` : '—' },
+          { label: 'Questions asked', value: o ? fmtNum(o?.questions) : '—' },
+          { label: 'Storage used', value: o ? fmtBytes(o?.storageBytes) : '—' },
         ]} />
       )}
       {o?.conversationsByType && (

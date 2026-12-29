@@ -1,12 +1,12 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { SafetyApi } from '../../api'
 import { useLoad } from '../../util'
 import { PageIntro, HowTo, Tiles, DataTable, Err, Note, Field, Select, StatusBadge, Badge, Id } from '../../components/ui'
 
 export const REPORT_STATES = ['SUBMITTED', 'TRIAGED', 'ACTIONED', 'DISMISSED', 'APPEALED', 'UPHELD', 'REVERSED']
 export const REPORT_REASONS = ['SPAM', 'HARASSMENT', 'HATE_SPEECH', 'MISINFORMATION', 'NUDITY_SEXUAL', 'VIOLENCE', 'IMPERSONATION', 'SELF_HARM', 'COPYRIGHT', 'OTHER']
-export const TARGET_TYPES = ['USER', 'POST', 'COMMENT', 'RESEARCH', 'QUESTION', 'ANSWER', 'MESSAGE', 'STORY']
+export const TARGET_TYPES = ['USER', 'POST', 'COMMENT', 'RESEARCH', 'QUESTION', 'ANSWER', 'MESSAGE', 'STORY', 'GROUP']
 const PRIORITY = ['SELF_HARM', 'VIOLENCE']
 
 // Plain-word labels for the raw enum values. The value sent to the server never changes.
@@ -40,6 +40,7 @@ export const TARGET_OPTIONS = [
   { value: 'ANSWER', label: 'An answer' },
   { value: 'MESSAGE', label: 'A private message' },
   { value: 'STORY', label: 'A story' },
+  { value: 'GROUP', label: 'A whole group chat' },
 ]
 
 // Time limits (SLA) for the first check, in hours, per reason class (docs §8).
@@ -107,7 +108,7 @@ export default function ReportsPage() {
       <HowTo steps={[
         'Look at the top of the list first. Self-harm and violence reports are always on top. Their time limit is 4 hours.',
         'Reports about the same item and reason are grouped into one row. "How many people" tells you how many different people reported it.',
-        'To open a report, paste its id in the "Open one report" box and press the button. (List rows show groups, so they have no single id.)',
+        'Click a row to open its first report (the report page lists the others in the same group). You can still paste a report id below.',
         'On the report page you can do the first check, close it, or take action.',
       ]} />
       {stats.data && (
@@ -125,7 +126,7 @@ export default function ReportsPage() {
         <button className="secondary" onClick={reload} title="GET /api/v1/admin/safety/reports">Refresh the list</button>
       </div>
       <div className="filters">
-        <Field label="Open one report by its id">
+        <Field label="Or open one report by its id">
           <input className="w-id" value={reportId} onChange={(e) => setReportId(e.target.value)} placeholder="paste the report id (UUID) here" />
         </Field>
         <button disabled={!reportId.trim()} onClick={() => nav(`/safety/reports/${reportId.trim()}`)}>Open this report</button>
@@ -142,9 +143,17 @@ export default function ReportsPage() {
           { key: 'firstSeen', label: 'First report' },
           { key: 'lastSeen', label: 'Latest report' },
           { key: '_sla', label: 'Time limit (SLA)', render: (r) => <TimeLimit r={r} /> },
+          {
+            key: '_open',
+            label: 'Open',
+            render: (r) => (r.reportId
+              ? <Link to={`/safety/reports/${r.reportId}`} onClick={(e) => e.stopPropagation()}>Open report</Link>
+              : <span className="muted">(paste the id below)</span>),
+          },
         ]}
         rows={rows}
         rowKey={(r) => r.groupKey}
+        onRow={(r) => { if (r.reportId) nav(`/safety/reports/${r.reportId}`) }}
         loading={loading}
         empty="No reports match these filters. Nothing to do here right now."
       />
@@ -156,7 +165,7 @@ export default function ReportsPage() {
       </div>
       <Note>
         Rows are groups: one row for each item + reason pair, oldest first.
-        Reports about private messages show no item id in this list — open the report to see it.
+        Reports about private messages show no item id in this list — open the report to see it. Clicking a row opens the group's first report.
         The "at least this many reports" box filters only the page you see now.
       </Note>
     </div>

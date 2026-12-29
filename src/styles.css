@@ -1,26 +1,29 @@
 /* ============================================================
-   IRC Admin Dashboard — design system
-   Stanford identity palette · Source Sans 3 / Source Serif 4
+   Nibras Admin — design system
+   Nibras identity: Oxford Blue #002147 · Source Sans 3 / Source Serif 4
 
-   Layered like stanford.edu's own system:
-   - Warm-grey neutrals derived from Stanford black #2E2D29; flat
-     resting surfaces separated by background shift, not shadows.
-     Shadows are reserved for things that genuinely float.
+   One token set for the whole panel (the older base theme and the .nb-*
+   operations screens used to carry two):
+   - Oxford Blue is THE primary: action buttons, the sidebar band, active
+     tabs, focus. White text on it (16:1). Never black-on-colour, never a
+     green/red/yellow primary.
+   - Red is for danger and destructive actions ONLY (--error tokens).
+   - Warm-grey neutrals; flat resting surfaces separated by background
+     shift, not shadows. Shadows are reserved for things that float.
    - One motion voice: --dur-1 + --ease for every hover/focus,
      --ease-out for entrances. Nothing bounces.
-   - Cardinal is chrome (sidebar band, small accents), never large
-     red-on-white slabs. Danger is OUTLINED, never hue alone.
+   - Danger is OUTLINED/tinted, never hue alone.
    ============================================================ */
 :root {
   color-scheme: light;
 
   /* required palette */
-  --primary: #8C1515;         /* Stanford Cardinal Red */
-  --primary-hover: #820000;   /* Dark Cardinal Red */
+  --primary: #002147;         /* Nibras Oxford Blue — 16.0:1 with white text */
+  --primary-hover: #00172F;   /* pressed / hover: deeper Oxford */
   --secondary: #53565A;       /* Cool Gray */
   --bg: #FFFFFF;              /* White */
   --text: #2E2D29;            /* Black */
-  --link: #006CB8;            /* Digital Blue */
+  --link: #1F4E7E;            /* link blue — 8.6:1 on white */
   --success: #008566;         /* Digital Green */
   --error: #B1040E;           /* Digital Red */
   --on-primary: #FFFFFF;
@@ -37,26 +40,27 @@
   --ink-block-ink: #efede7;
 
   /* tints & inks */
-  --primary-tint: #f7ecec;
-  --primary-faint: #fbf6f5;
+  --primary-tint: #e7eff8;    /* Oxford soft wash (selected / hover fills) */
+  --primary-faint: #f0f5fa;
   --success-tint: #e2f2ed;
   --success-border: #b9dfd4;
   --success-ink: #00543f;
   --error-tint: #fbe9ea;
   --error-border: #efc2c5;
   --error-ink: #7d030a;
-  --link-tint: #e7f1f8;
-  --link-faint: #f0f6fb;
-  --link-border: #bcd9ec;
-  --link-ink: #045487;
-  --warn: #c77f00;
-  --warn-ink: #7a4a00;
-  --warn-tint: #fdf3e4;
-  --warn-border: #ecc98d;
+  --link-tint: #e7eff8;
+  --link-faint: #f0f5fa;
+  --link-border: #b6c4d8;
+  --link-ink: #163e66;
+  /* caution is slate-indigo — never amber/yellow (brand rule) */
+  --warn: #3d4f7a;
+  --warn-ink: #2c3a5c;
+  --warn-tint: #e6e9f2;
+  --warn-border: #b7c1dc;
   --badge-bg: #f0eeea;
   --badge-border: #e2dfd8;
 
-  /* chrome (the Cardinal sidebar band) — white-on-red alphas */
+  /* chrome (the Oxford sidebar band) — white-on-navy alphas */
   --chrome-text: rgba(255, 255, 255, 0.88);
   --chrome-muted: rgba(255, 255, 255, 0.78);
   --chrome-rule: rgba(255, 255, 255, 0.12);
@@ -64,9 +68,12 @@
   --chrome-active: rgba(0, 0, 0, 0.24);
   --topbar-bg: rgba(255, 255, 255, 0.92);
 
-  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
-  --sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  /* UI-A-007 — the Latin faces have no Arabic script; Sorani/Arabic user text fell through to Helvetica/Arial
+     (patchy Kurdish coverage → mixed fonts in one word). Arabic-capable system faces now come before the
+     generic Latin fallbacks, matching the web app's stack. Latin rendering is unchanged. */
+  --serif: "Source Serif 4", Georgia, "Noto Naskh Arabic", "Geeza Pro", "Times New Roman", serif;
+  --sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", "SF Arabic", "Geeza Pro", "Noto Sans Arabic", "Noto Naskh Arabic", Tahoma, Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Geeza Pro", "Noto Sans Arabic", Tahoma, monospace;
 
   /* type scale — one voice, no sub-pixel sizes */
   --fs-display: 30px;  /* h1, .tile-value — editorial presence */
@@ -236,7 +243,7 @@ button.id-chip:hover { background: var(--primary-faint); border-color: var(--pri
    ============================================================ */
 .app-shell { display: flex; min-height: 100vh; }
 
-/* ---- sidebar: the one Cardinal chrome band, white-on-red ---- */
+/* ---- sidebar: the one Oxford chrome band, white-on-navy ---- */
 .sidebar {
   width: var(--sidebar-w);
   flex: 0 0 var(--sidebar-w);
@@ -252,7 +259,7 @@ button.id-chip:hover { background: var(--primary-faint); border-color: var(--pri
   z-index: 70;
 }
 .sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .25); border-color: transparent; }
-/* Blue focus rings vanish on Cardinal — keyboard focus in chrome is white,
+/* Blue focus rings vanish on the Oxford band — keyboard focus in chrome is white,
    inset so it stays within the full-width links. */
 .sidebar :focus-visible { outline: 2px solid var(--on-primary); outline-offset: -2px; }
 .sidebar .brand {
@@ -344,6 +351,10 @@ button.id-chip:hover { background: var(--primary-faint); border-color: var(--pri
 
 /* ---- main column ---- */
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+/* UI-A-013 — while a page still shows its loading indicator, the content column fills the viewport so the footer
+   waits below the fold instead of being seen jumping down when the data arrives (worst on short landscape phones).
+   Once loaded, the page is laid out exactly as before. */
+.content:has(.loading) { min-height: calc(100vh - 54px); min-height: calc(100dvh - 54px); }
 .topbar {
   display: flex;
   align-items: center;
@@ -401,7 +412,7 @@ button.id-chip:hover { background: var(--primary-faint); border-color: var(--pri
   to { opacity: 1; transform: none; }
 }
 
-/* slim cardinal footer band — the Stanford wordmark echo, under every page */
+/* slim Oxford footer band — under every page */
 .app-foot {
   margin-top: auto;
   background: linear-gradient(180deg, var(--primary), color-mix(in srgb, var(--primary) 86%, black));
@@ -496,6 +507,22 @@ button.id-chip:hover { background: var(--primary-faint); border-color: var(--pri
   animation: tickerIn 0.3s var(--ease-out) both;
 }
 @keyframes tickerIn { from { opacity: 0; transform: translateY(3px); } }
+
+/* UI-A-001 — the top bar must not change height when its async parts (health chips ~0.7s, audit
+   ticker) arrive: the wrap pushed every page down (CLS up to 1.26). Desktop: one row; the chips
+   scroll inside their own strip and the ticker gives up width instead of wrapping. Phones: the
+   chips own a full-width row that is reserved from the first paint (Layout renders .chips.pending). */
+.topbar > .page-title, .topbar > button { flex: none; }
+.chips { min-width: 0; }
+.chips.pending { min-height: 24px; }
+@media (min-width: 941px) {
+  .topbar { flex-wrap: nowrap; }
+  .topbar .chips { flex: 0 1 auto; flex-wrap: nowrap; overflow-x: auto; }
+  .ticker { flex: 0 1 460px; min-width: 0; }
+}
+@media (max-width: 940px) {
+  .topbar .chips { order: 10; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; }
+}
 
 /* ============================================================
    Surfaces — flat panels on warm paper; separation comes from the
@@ -631,6 +658,8 @@ table.table { border-collapse: collapse; width: 100%; font-size: var(--fs-sm); }
 }
 /* honest first load: the empty box may show a spinner, never "no results" */
 .empty.loading {
+  /* UI-A-013 — a list's loading box reserves roughly a short table, so what sits below it moves less when rows arrive. */
+  min-height: 200px;
   border-style: solid;
   border-color: var(--border);
   display: flex;
@@ -639,6 +668,8 @@ table.table { border-collapse: collapse; width: 100%; font-size: var(--fs-sm); }
   gap: 9px;
 }
 .empty.loading::before { display: none; }
+/* UI-A-014 — first-load placeholder for a tall stats block that has content after it (see PipelinesPage). */
+.loading-reserve { min-height: 70vh; min-height: 70dvh; }
 .card .empty { border: none; background: transparent; padding: 16px 4px 20px; max-width: none; }
 .card .empty::before { display: none; }
 
@@ -658,8 +689,7 @@ table.table { border-collapse: collapse; width: 100%; font-size: var(--fs-sm); }
 }
 .badge.clickable { cursor: pointer; transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease); }
 .badge.clickable:hover { border-color: var(--primary); background: var(--primary-faint); color: var(--primary); }
-/* Brand badge is a quiet outlined cardinal — red stays an accent, not a fill;
-   .badge.err keeps the tinted fill so genuine danger differs by treatment, not hue. */
+/* Brand badge is a quiet outlined Oxford Blue; .badge.err (red) is reserved for genuine danger. */
 .badge.red { background: var(--primary-faint); border-color: var(--primary); color: var(--primary); }
 .badge.green { background: var(--success-tint); border-color: var(--success-border); color: var(--success-ink); }
 .badge.gray { background: var(--badge-bg); border-color: var(--badge-border); color: var(--secondary); }
@@ -697,10 +727,8 @@ button.secondary {
   border-color: var(--border-strong);
 }
 button.secondary:hover { background: #f3f1ed; border-color: #c2bfb7; color: var(--text); box-shadow: none; }
-/* Danger is OUTLINED, not solid: Cardinal (#8C1515) and Digital Red (#B1040E) are
-   nearly indistinguishable (CVD ΔE 4.4, normal 7.7 — validated), so destructive
-   actions must differ from primaries by shape, not hue. They fill red on hover as
-   a deliberate "are you sure" moment. */
+/* Danger is OUTLINED, not solid, and is the ONLY red in the panel: destructive actions differ from the
+   Oxford Blue primaries by hue AND shape. They fill red on hover as a deliberate "are you sure" moment. */
 button.danger {
   background: var(--bg);
   color: var(--error);
@@ -732,7 +760,11 @@ input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--primary)
 textarea { min-height: 64px; width: 100%; resize: vertical; }
 select { cursor: pointer; }
 
-.field { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-micro); }
+/* UI-A-002 — a .field inside a flex filter bar sized itself to its control (300px id box, a select as wide
+   as its longest option), so `max-width: 100%` on the control resolved against an already-too-wide label and
+   the page scrolled sideways at 320–360px. The field may never exceed its row; controls never exceed the field. */
+.field { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-micro); min-width: 0; max-width: 100%; }
+input, select, textarea { max-width: 100%; }
 /* a checkbox field reads as one line: box first, label beside it;
    help text wraps to its own full-width line below the pair */
 .field:has(> input[type="checkbox"]) { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
@@ -766,8 +798,10 @@ select { cursor: pointer; }
 .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: var(--space-3); }
 /* .footnote used as inline meta text inside a toolbar sits on the row's center line */
 .toolbar .footnote { margin-top: 0; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
-@media (max-width: 980px) { .grid2 { grid-template-columns: 1fr; } }
+/* UI-A-003 — `1fr` is `minmax(auto, 1fr)`: a wide table or long value inside a column widened the whole grid
+   past the viewport (/ops at 360px). minmax(0, …) lets the column shrink and the table scroll in its own wrapper. */
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 980px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
 .span-all { grid-column: 1 / -1; }
 /* a real data-entry form (not a filter bar) */
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3) var(--space-4); align-items: start; }
@@ -809,6 +843,9 @@ select { cursor: pointer; }
 .banner.ok { background: var(--success-tint); border-color: var(--success); color: var(--success-ink); }
 .banner.note { background: #f4f3ef; border-color: var(--border-strong); border-left-color: var(--secondary); color: var(--secondary); }
 .banner.warn { background: var(--warn-tint); border-color: var(--warn-border); border-left-color: var(--warn); color: var(--warn-ink); font-weight: 600; }
+/* UI-A-005 — server messages carry unbroken tokens (stack-ish errors, ids, URLs); without a break opportunity
+   they pushed the media case page past 320px. `anywhere` also lets flex/grid parents shrink around them. */
+.banner, .nb-callout, blockquote, .footnote, .modal-lead, .page-intro-lead, .nb-timeline { overflow-wrap: anywhere; }
 .banner .mono { margin-top: 4px; }
 .banner ul { margin: 4px 0 0; padding-left: 16px; }
 
@@ -988,7 +1025,7 @@ pre.json::-webkit-scrollbar-thumb { border-color: var(--ink-block); background: 
 .series-row .mono { font-variant-numeric: tabular-nums; }
 
 /* key-value grid */
-.kv { display: grid; grid-template-columns: 190px 1fr; gap: 0 14px; font-size: var(--fs-sm); }
+.kv { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 0 14px; font-size: var(--fs-sm); }
 .kv dt {
   color: var(--secondary);
   font-weight: 600;
@@ -998,6 +1035,12 @@ pre.json::-webkit-scrollbar-thumb { border-color: var(--ink-block); background: 
 }
 .kv dd { margin: 0; word-break: break-word; padding: 4px 0; border-bottom: 1px solid var(--hairline); }
 .kv dt:nth-last-of-type(1), .kv dd:last-of-type { border-bottom: none; }
+
+/* UI-A-006 — user-written text (names, reasons, previews, report texts, search queries) arrives in Sorani, Arabic,
+   Kurmanji or English. Laid out as LTR paragraphs, Arabic-script text put its punctuation, numbers and @handles on the
+   wrong side. These containers take their direction from their own first strong letter, like dir="auto".
+   (Text inside a cell that starts with Latin — ids, badges, dates — is unaffected.) */
+.table td, .kv dd, .field-text, .case-preview, blockquote { unicode-bidi: plaintext; }
 
 .muted { color: var(--secondary); }
 .right { text-align: right; }
@@ -1184,8 +1227,10 @@ hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
   }
   .app-shell.nav-open .nav-overlay { opacity: 1; pointer-events: auto; }
   .content { padding: 20px 16px 70px; }
+  /* UI-A-011 — iOS Safari zooms the page on focus for any control under 16px (inputs were 13–14px). */
+  input, select, textarea, .login-card input { font-size: 16px; }
   .ticker { display: none; }
-  .kv { grid-template-columns: 130px 1fr; }
+  .kv { grid-template-columns: 130px minmax(0, 1fr); }
 }
 
 /* ============================================================
@@ -1194,7 +1239,9 @@ hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
    so the band is drawn, not just printed.
    ============================================================ */
 .smeters { display: flex; flex-direction: column; gap: 5px; }
-.smeter { display: flex; align-items: center; gap: 10px; font-size: var(--fs-micro); }
+/* UI-A-004 — label 108 + track ≥120 + score/band/verdict columns ≈ 470px of fixed minimum: the case page scrolled
+   sideways at ≤390px. The row may wrap: on a phone the score, band and verdict drop under their meter. */
+.smeter { display: flex; flex-wrap: wrap; row-gap: 2px; align-items: center; gap: 10px; font-size: var(--fs-micro); }
 .smeter-label {
   width: 108px;
   flex: none;
@@ -1210,7 +1257,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
 .smeter-track {
   position: relative;
   flex: 1;
-  min-width: 120px;
+  min-width: min(120px, 100%);
   height: 14px;
   border-radius: 7px;
   overflow: hidden;
@@ -1384,3 +1431,55 @@ h1, h2 { text-wrap: balance; }
   .table td, .table th { border-color: var(--border-strong); }
   .table tbody tr:hover { background: transparent; }
 }
+
+/* ===================================================================
+   Nibras ops screens (media review, second opinion, pipelines, feed v2)
+   Oxford blue family + red + grey. There is deliberately NO yellow here:
+   not in callouts, badges, meters, highlights or warnings.
+   =================================================================== */
+:root {
+  --oxford: var(--primary);
+  --oxford-ink: #001733;
+  --oxford-tint: #e8edf4;
+  --oxford-border: #b6c4d8;
+}
+.nb-callout {
+  margin: 12px 0; padding: 10px 14px; border: 1px solid var(--oxford-border);
+  border-left: 4px solid var(--oxford); border-radius: var(--radius-sm, 8px);
+  background: var(--oxford-tint); color: var(--oxford-ink); font-size: var(--fs-sm); line-height: 1.5;
+}
+.nb-callout.danger { background: var(--error-tint); border-color: var(--error-border); border-left-color: var(--error); color: var(--error-ink); }
+.nb-callout.muted { background: #f4f3ef; border-color: var(--border-strong); border-left-color: var(--secondary); color: var(--secondary); }
+.nb-callout-title { display: block; margin-bottom: 2px; }
+.nb-meter-row { display: grid; grid-template-columns: minmax(90px, 160px) 1fr 64px; align-items: center; gap: 10px; margin: 4px 0; font-size: var(--fs-micro); }
+.nb-meter-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--secondary); }
+.nb-meter { height: 8px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.nb-meter > span { display: block; height: 100%; background: var(--oxford); border-radius: 99px; }
+.nb-meter > span.danger { background: var(--error); }
+.nb-meter-val { text-align: end; }
+.nb-pillrow { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.nb-pill {
+  border: 1px solid var(--border-strong); background: var(--bg); color: var(--text);
+  border-radius: 99px; padding: 4px 12px; font-size: var(--fs-micro); cursor: pointer;
+}
+.nb-pill[aria-pressed="true"] { background: var(--oxford); border-color: var(--oxford); color: #fff; }
+.nb-timeline { list-style: none; margin: 0; padding: 0; border-inline-start: 2px solid var(--oxford-border); }
+.nb-timeline > li { position: relative; padding: 2px 0 14px 16px; }
+.nb-timeline > li::before { content: ""; position: absolute; inset-inline-start: -6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--oxford); }
+.nb-timeline > li.human::before { background: var(--error); }
+.nb-timeline .when { color: var(--secondary); font-size: var(--fs-micro); }
+.nb-withheld {
+  display: grid; place-items: center; min-height: 120px; padding: 16px; text-align: center;
+  background: repeating-linear-gradient(135deg, var(--oxford-tint), var(--oxford-tint) 10px, #dde5ef 10px, #dde5ef 20px);
+  border: 1px dashed var(--oxford-border); border-radius: var(--radius-sm, 8px); color: var(--oxford-ink);
+}
+.nb-soon { opacity: .55; cursor: not-allowed; display: flex; flex-direction: column; gap: 2px; padding: 8px 14px; }
+.nb-soon small { font-size: var(--fs-label); }
+
+/* BF2: per-language support-card editor (Tags & search → Sensitive searches) */
+/* UI-A-008 — was var(--line, #d6dbe3): --line is defined nowhere in this app, so the fallback grey always won. */
+.nb-fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px 4px; margin: 0 0 12px; }
+.nb-fieldset legend { padding: 0 6px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+
+/* BF3: plain-text viewer (caption tracks): wraps, scrolls, never interprets markup. */
+.nb-pre { max-height: 50vh; overflow: auto; white-space: pre-wrap; word-break: break-word; background: #f4f3ef; border: 1px solid var(--border-strong); border-radius: 8px; padding: 10px 12px; font-size: var(--fs-micro); unicode-bidi: plaintext; }

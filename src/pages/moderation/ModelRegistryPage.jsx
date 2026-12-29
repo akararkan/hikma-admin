@@ -260,7 +260,7 @@ function ProbeBox() {
         Quick check after switching versions: paste a sentence and see the scores the live AI gives right
         now. Nothing is saved. The same box is on the <Link to="/moderation/dataset">Teach the AI</Link> page.
       </Note>
-      <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste the text you want scored…" />
+      <textarea aria-label="Text to score" value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste the text you want scored…" />
       <div className="row mt-2">
         <button disabled={!text.trim() || act.busy} onClick={async () => {
           setRes(null)

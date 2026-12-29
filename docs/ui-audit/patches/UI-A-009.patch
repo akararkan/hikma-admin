@@ -1,0 +1,180 @@
+diff -ruN 8/src/components/StepUpModal.jsx 9/src/components/StepUpModal.jsx
+--- a/src/components/StepUpModal.jsx	2026-10-27 20:54:30
++++ b/src/components/StepUpModal.jsx	2026-12-20 16:35:11
+@@ -66,7 +66,7 @@
+           onChange={setMode}
+         />
+         <form onSubmit={submit}>
+-          <div className="field">
++          <label className="field">
+             <span>{mode === 'password' ? 'Your password' : 'The 6-number code from your phone app'}</span>
+             <input
+               type={mode === 'password' ? 'password' : 'text'}
+@@ -75,7 +75,7 @@
+               onChange={(e) => setValue(e.target.value)}
+               placeholder={mode === 'password' ? '••••••••' : '123456'}
+             />
+-          </div>
++          </label>
+           <Err e={err} />
+           <div className="modal-actions">
+             <button type="button" className="secondary" onClick={() => finish(false)}>Stop — do not do it</button>
+diff -ruN 8/src/pages/LoginPage.jsx 9/src/pages/LoginPage.jsx
+--- a/src/pages/LoginPage.jsx	2026-10-27 20:54:30
++++ b/src/pages/LoginPage.jsx	2026-12-20 16:35:11
+@@ -92,7 +92,7 @@
+             <p className="login-sub">
+               Your password was right. This account also asks for a 6-number code.
+             </p>
+-            <div className="field">
++            <label className="field">
+               <span>The 6-number code from your phone app</span>
+               <input
+                 value={code}
+@@ -102,7 +102,7 @@
+                 inputMode={/^\d*$/.test(code) ? 'numeric' : 'text'}
+                 placeholder="123456"
+               />
+-            </div>
++            </label>
+             <Note>
+               No phone with you? Type one of your saved recovery codes in the same box.
+               Each recovery code works one time only.
+@@ -122,14 +122,14 @@
+           <form className="login-card" onSubmit={submitPassword}>
+             <h2>Sign in</h2>
+             <p className="login-sub">For the team only — Admin · Moderator · Support · Analyst</p>
+-            <div className="field">
++            <label className="field">
+               <span>Your username or email</span>
+               <input value={username} onChange={(e) => setUsername(e.target.value)} autoFocus autoComplete="username" placeholder="you@example.com" />
+-            </div>
+-            <div className="field">
++            </label>
++            <label className="field">
+               <span>Your password</span>
+               <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" placeholder="••••••••" />
+-            </div>
++            </label>
+             <Err e={err} />
+             <button type="submit" disabled={busy || !username || !password}>
+               {busy ? 'Signing in…' : 'Sign in'}
+diff -ruN 8/src/pages/moderation/ContentPage.jsx 9/src/pages/moderation/ContentPage.jsx
+--- a/src/pages/moderation/ContentPage.jsx	2026-10-27 20:54:30
++++ b/src/pages/moderation/ContentPage.jsx	2026-12-20 16:35:11
+@@ -42,7 +42,7 @@
+     <div className="card">
+       <h2>Look up one post by id</h2>
+       <div className="row">
+-        <input className="w-id" value={postId} onChange={(e) => setPostId(e.target.value)} placeholder="post id (UUID)" />
++        <input className="w-id" aria-label="Post id" value={postId} onChange={(e) => setPostId(e.target.value)} placeholder="post id (UUID)" />
+         <button title="GET /api/v1/admin/content/posts/{postId}" disabled={!postId || act.busy}
+           onClick={async () => { const d = await act.run(() => ContentApi.post(postId.trim()), 'Post found.'); if (d) setDetail(d) }}>Find this post</button>
+       </div>
+diff -ruN 8/src/pages/moderation/ModelRegistryPage.jsx 9/src/pages/moderation/ModelRegistryPage.jsx
+--- a/src/pages/moderation/ModelRegistryPage.jsx	2026-10-27 20:54:30
++++ b/src/pages/moderation/ModelRegistryPage.jsx	2026-12-20 16:35:11
+@@ -260,7 +260,7 @@
+         Quick check after switching versions: paste a sentence and see the scores the live AI gives right
+         now. Nothing is saved. The same box is on the <Link to="/moderation/dataset">Teach the AI</Link> page.
+       </Note>
+-      <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste the text you want scored…" />
++      <textarea aria-label="Text to score" value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste the text you want scored…" />
+       <div className="row mt-2">
+         <button disabled={!text.trim() || act.busy} onClick={async () => {
+           setRes(null)
+diff -ruN 8/src/pages/moderation/ModerationSettingsPage.jsx 9/src/pages/moderation/ModerationSettingsPage.jsx
+--- a/src/pages/moderation/ModerationSettingsPage.jsx	2026-10-27 21:30:42
++++ b/src/pages/moderation/ModerationSettingsPage.jsx	2026-12-20 16:35:11
+@@ -322,8 +322,8 @@
+                 <td className="mono">{Number.isFinite(num(r.cur.low)) ? `${fmtScore(r.cur.low)} / ${fmtScore(r.cur.high)}` : <span className="muted">no limits</span>}</td>
+                 {/* Locked while the per-type limits are still loading: the reseed effect
+                     would silently wipe anything typed against the not-yet-loaded scope. */}
+-                <td><input type="number" step="0.01" min="0" max="1" disabled={remote.loading} value={r.p.low} onChange={(e) => setEdge(r.label, 'low', e.target.value)} className="w-num" /></td>
+-                <td><input type="number" step="0.01" min="0" max="1" disabled={remote.loading} value={r.p.high} onChange={(e) => setEdge(r.label, 'high', e.target.value)} className="w-num" /></td>
++                <td><input type="number" step="0.01" min="0" max="1" disabled={remote.loading} value={r.p.low} onChange={(e) => setEdge(r.label, 'low', e.target.value)} className="w-num" aria-label={`${r.label}: new low`} /></td>
++                <td><input type="number" step="0.01" min="0" max="1" disabled={remote.loading} value={r.p.high} onChange={(e) => setEdge(r.label, 'high', e.target.value)} className="w-num" aria-label={`${r.label}: new high`} /></td>
+                 <td>
+                   {r.bad ? <Badge kind="err">must be 0 ≤ low ≤ high ≤ 1</Badge>
+                     : r.changed ? <span className="mono">{edgeText(r).join(' · ')}</span>
+@@ -349,10 +349,10 @@
+         which past decisions would flip. It saves nothing and calls no AI. Any edit to the limits, the type
+         or the case list makes the test out of date, and Save locks again.
+       </Note>
+-      <div className="field" style={{ maxWidth: 420 }}>
++      <label className="field" style={{ maxWidth: 420 }}>
+         <span>Only test these case ids (one per line — optional)</span>
+         <textarea value={caseText} onChange={(e) => setCaseText(e.target.value)} placeholder="leave empty to test all stored cases for this type" />
+-      </div>
++      </label>
+       <div className="row mt-2">
+         <button className="secondary" disabled={!!dryBlock || act.busy} title={dryBlock} onClick={runDry}>Run the safe test {caseIds.length ? `(${caseIds.length} case ids)` : ''}</button>
+         <button disabled={!!saveBlock || act.busy} title={saveBlock} onClick={() => setConfirm(true)}>Save the new limits… (extra password check)</button>
+diff -ruN 8/src/pages/moderation/ReviewQueuePage.jsx 9/src/pages/moderation/ReviewQueuePage.jsx
+--- a/src/pages/moderation/ReviewQueuePage.jsx	2026-12-16 13:57:16
++++ b/src/pages/moderation/ReviewQueuePage.jsx	2026-12-20 16:35:11
+@@ -172,7 +172,7 @@
+           {
+             key: '_sel',
+             label: <input type="checkbox" checked={allOn} title="Tick every post on this page" onChange={() => setSel(allOn ? [] : pageIds)} />,
+-            render: (r) => <input type="checkbox" checked={sel.includes(r.caseId)} onClick={(e) => e.stopPropagation()} onChange={() => toggle(r.caseId)} />,
++            render: (r) => <input type="checkbox" aria-label="Tick this post" checked={sel.includes(r.caseId)} onClick={(e) => e.stopPropagation()} onChange={() => toggle(r.caseId)} />,
+           },
+           {
+             key: 'entity', label: 'What is it', render: (r) => (
+diff -ruN 8/src/pages/notifications/AnnouncementsPage.jsx 9/src/pages/notifications/AnnouncementsPage.jsx
+--- a/src/pages/notifications/AnnouncementsPage.jsx	2026-10-27 20:54:30
++++ b/src/pages/notifications/AnnouncementsPage.jsx	2026-12-20 16:35:11
+@@ -74,8 +74,8 @@
+ 
+       <div className="card">
+         <h2>Write a new announcement</h2>
+-        <div className="field"><span>Title (required)</span><input value={f.title} onChange={(e) => set('title', e.target.value)} placeholder="Short headline users will see" /></div>
+-        <div className="field mt-2"><span>Message (required)</span><textarea value={f.body} onChange={(e) => set('body', e.target.value)} placeholder="What do you want to tell users?" /></div>
++        <label className="field"><span>Title (required)</span><input value={f.title} onChange={(e) => set('title', e.target.value)} placeholder="Short headline users will see" /></label>
++        <label className="field mt-2"><span>Message (required)</span><textarea value={f.body} onChange={(e) => set('body', e.target.value)} placeholder="What do you want to tell users?" /></label>
+         <div className="filters mt-2">
+           <Field label="Only people with this role"><Select value={f.audienceRole} onChange={(v) => set('audienceRole', v || '')} options={ROLES} emptyLabel="(everyone)" /></Field>
+           <Field label="Only people active in the last … days"><input type="number" min={1} value={f.activeSinceDays} onChange={(e) => set('activeSinceDays', e.target.value)} placeholder="any" /></Field>
+diff -ruN 8/src/pages/notifications/EmailPage.jsx 9/src/pages/notifications/EmailPage.jsx
+--- a/src/pages/notifications/EmailPage.jsx	2026-10-27 20:54:30
++++ b/src/pages/notifications/EmailPage.jsx	2026-12-20 16:35:11
+@@ -87,8 +87,8 @@
+       <div className="card">
+         <h2>Send a test email to me</h2>
+         <Note>The test email goes only to your own admin address. The subject will start with [TEST].</Note>
+-        <div className="field"><span>Subject</span><input value={subject} onChange={(e) => setSubject(e.target.value)} /></div>
+-        <div className="field mt-2"><span>Message</span><textarea value={body} onChange={(e) => setBody(e.target.value)} /></div>
++        <label className="field"><span>Subject</span><input value={subject} onChange={(e) => setSubject(e.target.value)} /></label>
++        <label className="field mt-2"><span>Message</span><textarea value={body} onChange={(e) => setBody(e.target.value)} /></label>
+         <button className="mt-2" disabled={act.busy || !subject || !body} title="POST /api/v1/admin/notifications/email/test" onClick={async () => {
+           const r = await act.run(() => NotificationsApi.emailTest(subject, body), null)
+           if (r) act.setOk(r.enabled
+diff -ruN 8/src/pages/ops/OpsPage.jsx 9/src/pages/ops/OpsPage.jsx
+--- a/src/pages/ops/OpsPage.jsx	2026-10-27 21:30:42
++++ b/src/pages/ops/OpsPage.jsx	2026-12-20 16:35:11
+@@ -369,10 +369,10 @@
+       <div className="card">
+         <h2>Delete cached data (flush)</h2>
+         <Warn>Deleting cached data makes the app slower for a short time while the cache rebuilds. Login and security data can never be deleted here — the server blocks it.</Warn>
+-        <div className="field">
++        <label className="field">
+           <span>Which cache to delete</span>
+           <Select value={prefix} onChange={(v) => setPrefix(v || '')} options={FLUSHABLE} emptyLabel="(pick a cache)" />
+-        </div>
++        </label>
+         <button className="danger mt-2" title="DELETE /api/v1/admin/ops/redis/keys?prefix=" disabled={!prefix || act.busy} onClick={() => setConfirm(true)}>Delete this cache…</button>
+         <Err e={act.err} /><Ok msg={act.ok} />
+         {confirm && (
+diff -ruN 8/src/pages/users/UsersListPage.jsx 9/src/pages/users/UsersListPage.jsx
+--- a/src/pages/users/UsersListPage.jsx	2026-12-20 16:34:25
++++ b/src/pages/users/UsersListPage.jsx	2026-12-20 16:35:11
+@@ -83,7 +83,7 @@
+           {
+             key: '_pick',
+             label: <input type="checkbox" checked={allPicked} onChange={togglePage} title="Pick every user on this page" />,
+-            render: (r) => <input type="checkbox" checked={selected.includes(r.id)} onClick={(e) => e.stopPropagation()} onChange={() => toggle(r.id)} />,
++            render: (r) => <input type="checkbox" aria-label={`Pick @${r.username}`} checked={selected.includes(r.id)} onClick={(e) => e.stopPropagation()} onChange={() => toggle(r.id)} />,
+           },
+           { key: 'username', label: 'User', render: (r) => <span><strong><bdi>{r.displayName || r.username}</bdi></strong> <span className="muted">@{r.username}</span></span> },
+           { key: 'email', label: 'Email (partly hidden)' },

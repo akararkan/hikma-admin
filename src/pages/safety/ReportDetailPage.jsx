@@ -20,6 +20,7 @@ export default function ReportDetailPage() {
   const [modal, setModal] = useState(null)
   const r = data?.report
   const ev = data?.evidence
+  const ctx = data?.contextEvidence
 
   const done = (msg) => { act.setOk(msg); reload() }
 
@@ -101,6 +102,9 @@ export default function ReportDetailPage() {
               {r.targetType === 'USER' && r.targetRef && (
                 <p><Link to={`/safety/record?userId=${r.targetRef}`}>→ See this user's record</Link></p>
               )}
+              {r.targetType === 'GROUP' && (
+                <p><Link to="/chat">→ Look up this group on Chat overview</Link> (group id: {r.targetRef})</p>
+              )}
             </div>
             <div className="card">
               <h2>Saved proof (copy made when the report came in)</h2>
@@ -126,6 +130,13 @@ export default function ReportDetailPage() {
               )}
             </div>
           </div>
+          {ctx && (
+            <div className="card">
+              <h2>A few messages around it (shared with the reporter's consent)</h2>
+              <p className="muted">The person who reported agreed to share these. Each line starts with the sender's id. Text only — no pictures or files. Use it to understand the reported message, nothing more.</p>
+              <pre className="mono" dir="auto" style={{ whiteSpace: 'pre-wrap' }}>{ctx.contentText}</pre>
+            </div>
+          )}
           <div className="card">
             <h2>All reports in this group ({data.group?.length || 0}, oldest first)</h2>
             <p className="muted">People who report the same item for the same reason land in one group. One decision usually closes the whole group.</p>

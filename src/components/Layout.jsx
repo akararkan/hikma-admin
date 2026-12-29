@@ -3,72 +3,83 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { OpsApi } from '../api'
 import { subscribeAudit } from '../api/auditStream'
+import { PageErrorBoundary } from './ui'
 
-const A = 'ADMIN', M = 'MODERATOR', S = 'SUPPORT', AN = 'ANALYST'
+/* Two platform roles only (USER | ADMIN). Every screen here is ADMIN-only. */
+const A = 'ADMIN'
 
 // Role → visible sections matrix (frontend guide §1.2 / §7). Hide, don't disable.
 // Labels are deliberately very easy English — this dashboard teaches its users.
 const NAV = [
   { group: 'Start' },
-  { to: '/', label: 'Home', roles: [A, M, S, AN], end: true },
+  { to: '/', label: 'Home', roles: [A], end: true },
   { group: 'People' },
-  { to: '/users', label: 'All users', roles: [A, M, S] },
+  { to: '/users', label: 'All users', roles: [A] },
   { to: '/users/new', label: 'Add users', roles: [A] },
-  { to: '/users/analytics', label: 'User growth', roles: [A, M, S, AN] },
+  { to: '/users/analytics', label: 'User growth', roles: [A] },
   { group: 'Check content' },
   // Two queues, deliberately not merged: this one triages reports about live content, the review
   // queue below releases or buries content nobody but its author has seen.
-  { to: '/moderation', label: 'Reported content', roles: [A, M], end: true },
-  { to: '/moderation/review', label: 'New posts to check (AI)', roles: [A, M] },
-  { to: '/moderation/content', label: 'Find & remove content', roles: [A, M] },
-  { to: '/moderation/blocklist', label: 'Blocked words', roles: [A, M] },
-  { to: '/moderation/sounds', label: 'Sounds & music', roles: [A, M] },
+  { to: '/moderation', label: 'Reported content', roles: [A], end: true },
+  { to: '/moderation/review', label: 'New posts to check (AI)', roles: [A] },
+  // New photo/video workflow: every upload is scanned before anyone else can see it.
+  { to: '/moderation/media-review', label: 'Photos & videos to check', roles: [A] },
+  { to: '/moderation/second-opinion', label: 'Second AI opinion (images)', roles: [A] },
+  { to: '/moderation/content', label: 'Find & remove content', roles: [A] },
+  { to: '/moderation/blocklist', label: 'Blocked words', roles: [A] },
+  { to: '/moderation/sounds', label: 'Sounds & music', roles: [A] },
   { group: 'AI helper' },
-  { to: '/moderation/health', label: 'AI health check', roles: [A, M, AN] },
-  { to: '/moderation/settings', label: 'AI rules', roles: [A, M] },
-  { to: '/moderation/dataset', label: 'Teach the AI', roles: [A, M] },
-  { to: '/moderation/model', label: 'AI versions', roles: [A, AN] },
+  { to: '/moderation/health', label: 'AI health check', roles: [A] },
+  { to: '/moderation/settings', label: 'AI rules', roles: [A] },
+  { to: '/moderation/dataset', label: 'Teach the AI', roles: [A] },
+  { to: '/moderation/model', label: 'AI versions', roles: [A] },
   { group: 'Keep people safe' },
-  { to: '/safety', label: 'User reports', roles: [A, M, S], end: true },
-  { to: '/safety/strikes', label: 'Warnings (strikes)', roles: [A, M] },
-  { to: '/safety/record', label: "One user's record", roles: [A, M] },
-  { to: '/safety/analytics', label: 'Safety numbers', roles: [A, M] },
+  { to: '/safety', label: 'User reports', roles: [A], end: true },
+  { to: '/safety/strikes', label: 'Warnings (strikes)', roles: [A] },
+  { to: '/safety/record', label: "One user's record", roles: [A] },
+  { to: '/safety/analytics', label: 'Safety numbers', roles: [A] },
   { group: 'Library' },
-  { to: '/research', label: 'Research papers', roles: [A, M] },
-  { to: '/qna', label: 'Questions & answers', roles: [A, M] },
+  { to: '/research', label: 'Research papers', roles: [A] },
+  { to: '/qna', label: 'Questions & answers', roles: [A] },
   { to: '/tags', label: 'Tags & trending', roles: [A] },
   { to: '/knowledge', label: 'Topic names', roles: [A] },
   { group: 'Chat' },
-  { to: '/chat', label: 'Chat overview', roles: [A, M], end: true },
+  { to: '/chat', label: 'Chat overview', roles: [A], end: true },
   { to: '/chat/legal-holds', label: 'Legal holds', roles: [A] },
+  { to: '/chat/reports', label: 'Chat reports & tools', roles: [A] },
   { group: 'Photos & videos' },
   { to: '/media', label: 'Uploads', roles: [A], end: true },
   { to: '/media/storage', label: 'Storage space', roles: [A] },
+  { to: '/media/pipelines', label: 'Processing & upload limits', roles: [A] },
   { group: 'Messages to users' },
-  { to: '/notifications', label: 'Notifications', roles: [A, S, AN], end: true },
+  { to: '/notifications', label: 'Notifications', roles: [A], end: true },
   { to: '/notifications/announcements', label: 'Announcements', roles: [A] },
   { to: '/notifications/email', label: 'Email status', roles: [A] },
   { group: 'Search & feed' },
-  { to: '/search', label: 'Search tools', roles: [A, AN] },
-  { to: '/feed', label: 'Feed settings', roles: [A, AN], end: true },
-  { to: '/feed/suggestions', label: 'Friend suggestions', roles: [A, AN] },
+  { to: '/search', label: 'Search tools', roles: [A] },
+  { to: '/search/tags', label: 'Tags & search quality', roles: [A] },
+  { to: '/feed', label: 'Feed settings', roles: [A], end: true },
+  { to: '/feed/v2', label: 'Home feed v2 (friends & Reels)', roles: [A] },
+  { to: '/feed/suggestions', label: 'Friend suggestions', roles: [A] },
   { group: 'Records' },
-  { to: '/logs', label: 'System records', roles: [A, M, S, AN], end: true },
-  { to: '/logs/audit', label: 'Admin action history', roles: [A, M, S, AN] },
-  { to: '/analytics', label: 'Numbers & charts', roles: [A, AN] },
+  { to: '/logs', label: 'System records', roles: [A], end: true },
+  { to: '/logs/audit', label: 'Admin action history', roles: [A] },
+  { to: '/analytics', label: 'Numbers & charts', roles: [A] },
   { group: 'System' },
   { to: '/ops', label: 'System health', roles: [A] },
   { to: '/activity', label: 'Emergency access', roles: [A] },
   { to: '/discovery', label: 'Privacy tools', roles: [A] },
+  { to: '/privacy/erasure', label: 'Account erasure', roles: [A] },
 ]
 
 function pageTitleFor(pathname) {
   if (pathname === '/') return 'Home'
   // Deeper than any nav entry, so the longest-prefix match below would mistitle it.
   if (/^\/moderation\/review\/[^/]+$/.test(pathname)) return 'Check this post'
+  if (/^\/moderation\/media-review\/[^/]+$/.test(pathname)) return 'Check this file'
   let best = null
   for (const n of NAV) {
-    if (n.group || n.to === '/') continue
+    if (n.group || n.soon || n.to === '/') continue
     if (pathname === n.to || pathname.startsWith(n.to + '/')) {
       if (!best || n.to.length > best.to.length) best = n
     }
@@ -92,7 +103,10 @@ function HealthChips() {
     const t = setInterval(load, 60_000)
     return () => { stop = true; clearInterval(t) }
   }, [user])
-  if (!health) return null
+  if (user?.role !== 'ADMIN') return null
+  // Reserve the strip while the first health check is in flight (or if it failed), so the top bar
+  // never grows after the first paint (UI-A-001).
+  if (!health) return <div className="chips pending" aria-hidden="true" />
   return (
     <div className="chips">
       {Object.entries(health).map(([dep, v]) => {
@@ -188,7 +202,10 @@ export default function Layout() {
         <nav id="sidebar-nav">
           {items.map((n, i) => n.group
             ? <div className="navgroup" key={`g${i}`}>{n.group}</div>
-            : <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `navlink${isActive ? ' active' : ''}`}>{n.label}</NavLink>)}
+            : n.soon
+              /* Not built yet: visible so people know it is coming, but not a link. */
+              ? <div key={`s${i}`} className="navlink nb-soon" role="link" aria-disabled="true" tabIndex={-1} title={n.note}>{n.label}<small>{n.note}</small></div>
+              : <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `navlink${isActive ? ' active' : ''}`}>{n.label}</NavLink>)}
         </nav>
         <div className="sidebar-foot">
           <span className="avatar">{(user?.username || 'A').slice(0, 1)}</span>
@@ -212,10 +229,10 @@ export default function Layout() {
           <button className="small danger" title="POST /api/v1/auth/logout-all — revoke every session on every device" onClick={logoutAll}>Log out everywhere</button>
         </div>
         <div className="content" id="main-content" key={loc.pathname}>
-          <Outlet />
+          <PageErrorBoundary><Outlet /></PageErrorBoundary>
         </div>
         <footer className="app-foot">
-          <span className="app-foot-name">IRC Admin</span>
+          <span className="app-foot-name">Nibras Admin</span>
           <span className="app-foot-sub">Control room · Every action here is written down in the records.</span>
         </footer>
       </div>

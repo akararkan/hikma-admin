@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react'
+import { normalizeRole } from '../roles.js'
 import { AuthApi, UsersApi } from '../api'
 import { getAccess, setTokens, clearTokens } from './tokens'
 import { setLogoutHandler } from '../api/client'
@@ -8,12 +9,14 @@ import { decodeJwt, roleFromClaims } from '../util'
 const AuthCtx = createContext(null)
 export const useAuth = () => useContext(AuthCtx)
 
-const STAFF_ROLES = ['ADMIN', 'MODERATOR', 'SUPPORT', 'ANALYST']
+/* Two platform roles only; the panel is for ADMIN. */
+const STAFF_ROLES = ['ADMIN']
 
 function userFromToken(token, extra = {}) {
   if (!token) return null
   const claims = decodeJwt(token)
-  const role = extra.role || roleFromClaims(claims) || 'ADMIN' // unknown claim shape → show all nav; server enforces
+  const rawRole = extra.role || roleFromClaims(claims)
+  const role = rawRole ? normalizeRole(rawRole) : 'ADMIN' // unknown claim shape → show all nav; server enforces
   return {
     id: claims.uid || claims.userId || claims.sub || null,
     username: extra.username || claims.username || claims.preferred_username || claims.email || claims.sub || 'admin',

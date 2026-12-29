@@ -1,0 +1,13 @@
+diff -ruN 7/src/styles.css 8/src/styles.css
+--- a/src/styles.css	2026-12-20 16:34:36
++++ b/src/styles.css	2026-12-20 16:34:41
+@@ -1467,7 +1467,8 @@
+ .nb-soon small { font-size: var(--fs-label); }
+ 
+ /* BF2: per-language support-card editor (Tags & search → Sensitive searches) */
+-.nb-fieldset { border: 1px solid var(--line, #d6dbe3); border-radius: 8px; padding: 8px 12px 4px; margin: 0 0 12px; }
++/* UI-A-008 — was var(--line, #d6dbe3): --line is defined nowhere in this app, so the fallback grey always won. */
++.nb-fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px 4px; margin: 0 0 12px; }
+ .nb-fieldset legend { padding: 0 6px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+ 
+ /* BF3: plain-text viewer (caption tracks): wraps, scrolls, never interprets markup. */

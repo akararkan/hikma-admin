@@ -64,7 +64,6 @@ export default function QnaPage() {
           { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> },
           { key: 'authorUsername', label: 'Who asked it' },
           { key: 'answerCount', label: 'Answers' },
-          { key: 'acceptedAnswerCount', label: 'Accepted' },
           { key: 'answersLocked', label: 'Locked' },
           { key: 'viewCount', label: 'Views' },
           { key: 'createdAt', label: 'When asked' },
@@ -72,8 +71,8 @@ export default function QnaPage() {
             key: '_', label: 'What you can do', render: (r) => (
               <span className="row-actions">
                 {['OPEN', 'ANSWERED'].includes(r.status) && <button className="small secondary" title="POST /api/v1/admin/qna/questions/{id}/close" onClick={() => setModal({ kind: 'close', r })}>Close</button>}
-                {['CLOSED', 'ARCHIVED'].includes(r.status) && <button className="small" title="POST /api/v1/admin/qna/questions/{id}/reopen" onClick={async () => { await act.run(() => QnaApi.reopen(r.id), 'The question is open again.'); reload() }}>Open again</button>}
-                {r.status !== 'ARCHIVED' && <button className="small secondary" title="POST /api/v1/admin/qna/questions/{id}/archive" onClick={async () => { await act.run(() => QnaApi.archive(r.id), 'The question is in the archive now.'); reload() }}>Move to archive</button>}
+                {['CLOSED', 'ARCHIVED'].includes(r.status) && <button className="small" title="POST /api/v1/admin/qna/questions/{id}/reopen" onClick={() => setModal({ kind: 'reopen', r })}>Open again</button>}
+                {r.status !== 'ARCHIVED' && <button className="small secondary" title="POST /api/v1/admin/qna/questions/{id}/archive" onClick={() => setModal({ kind: 'archive', r })}>Move to archive</button>}
                 <button className="small danger" title="DELETE /api/v1/admin/qna/questions/{id}" onClick={() => setModal({ kind: 'delete', r })}>Delete forever</button>
               </span>
             )
@@ -94,15 +93,31 @@ export default function QnaPage() {
       {modal?.kind === 'close' && (
         <FormModal title={`Close "${modal.r.title}"`}
           intro="A closed question gets no new answers. The reason is saved in the action history."
-          fields={[{ name: 'reason', label: 'Why are you closing it?', type: 'textarea' }]}
+          fields={[{ name: 'reason', label: 'Why are you closing it?', type: 'textarea', required: true }]}
           submitLabel="Close this question"
           onSubmit={async (v) => { await QnaApi.close(modal.r.id, v.reason); done('The question is closed.') }}
+          onClose={() => setModal(null)} />
+      )}
+      {modal?.kind === 'reopen' && (
+        <FormModal title={`Open "${modal.r.title}" again`}
+          intro="The question accepts answers again. Moderation actions always need a reason; it is saved in the action history."
+          fields={[{ name: 'reason', label: 'Why are you opening it again?', type: 'textarea', required: true }]}
+          submitLabel="Open it again"
+          onSubmit={async (v) => { await QnaApi.reopen(modal.r.id, v.reason); done('The question is open again.') }}
+          onClose={() => setModal(null)} />
+      )}
+      {modal?.kind === 'archive' && (
+        <FormModal title={`Move "${modal.r.title}" to the archive`}
+          intro="The question leaves the public lists. Its author still owns it and can see it. Moderation actions always need a reason; it is saved in the action history."
+          fields={[{ name: 'reason', label: 'Why are you archiving it?', type: 'textarea', required: true }]}
+          submitLabel="Move to archive"
+          onSubmit={async (v) => { await QnaApi.archive(modal.r.id, v.reason); done('The question is in the archive now.') }}
           onClose={() => setModal(null)} />
       )}
       {modal?.kind === 'delete' && (
         <FormModal title={`Delete "${modal.r.title}" forever`} danger requireText="DELETE"
           intro="This deletes the question, all its answers, and all its files for everyone. You cannot undo it. You will be asked for your password again (step-up)."
-          fields={[{ name: 'reason', label: 'Why are you deleting it?', type: 'textarea' }]}
+          fields={[{ name: 'reason', label: 'Why are you deleting it?', type: 'textarea', required: true }]}
           submitLabel="Delete forever"
           onSubmit={async (v) => { await QnaApi.deleteQuestion(modal.r.id, v.reason); done('The question is deleted.') }}
           onClose={() => setModal(null)} />
@@ -112,7 +127,7 @@ export default function QnaPage() {
           intro="This removes the answer for everyone. You cannot undo it. You will be asked for your password again (step-up)."
           fields={[
             { name: 'answerId', label: 'Answer id *', required: true, help: 'Paste the id of the answer you want to remove.' },
-            { name: 'reason', label: 'Why are you deleting it?', type: 'textarea' },
+            { name: 'reason', label: 'Why are you deleting it?', type: 'textarea', required: true },
           ]}
           submitLabel="Delete this answer"
           onSubmit={async (v) => { await QnaApi.deleteAnswer(v.answerId, v.reason); done('The answer is deleted.') }}

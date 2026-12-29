@@ -10,7 +10,7 @@ import {
   isRedacted, isImageCase, worstOf, fmtScore,
 } from '../../components/moderation'
 
-const DECIDERS = ['ADMIN', 'MODERATOR']
+const DECIDERS = ['ADMIN']
 
 const TEACH_HELP = 'Tick this only when the AI was clearly wrong about the words themselves. '
   + 'Your decision then becomes a training example: ADMIN_CORRECTION when you disagreed with the AI, '
@@ -76,7 +76,7 @@ export default function ReviewCasePage() {
     : Number(s.authorPriorRejections)
 
   const canDecide = DECIDERS.includes(user?.role)
-  const gate = canDecide ? undefined : `You need the ADMIN or MODERATOR role. Your role is ${user?.role || 'unknown'}.`
+  const gate = canDecide ? undefined : `Only administrators can decide. Your role is ${user?.role || 'unknown'}.`
   const decideTitle = gate || (terminal ? 'Already decided — the server refuses a second decision.' : undefined)
 
   // run() returns undefined only when the call threw; an empty 2xx body comes back as null and still rescored.

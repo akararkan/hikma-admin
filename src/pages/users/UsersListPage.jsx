@@ -1,11 +1,13 @@
 import React, { useState } from 'react'
+import { ROLES, normalizeRole } from '../../roles.js'
 import { useNavigate, Link } from 'react-router-dom'
 import { UsersApi } from '../../api'
 import { useLoad, useAction, pageRows, useDebounced } from '../../util'
 import { DataTable, Pager, Err, Ok, Field, Select, Badge, StatusBadge, PageIntro, HowTo, Id } from '../../components/ui'
 import FormModal from '../../components/FormModal'
 
-export const ROLES = ['USER', 'RESEARCHER', 'SCHOLAR', 'MODERATOR', 'SUPPORT', 'ANALYST', 'ADMIN']
+/* Two platform roles only. Re-exported so the other user pages keep importing ROLES from here. */
+export { ROLES }
 const STATUSES = [
   { value: 'ACTIVE', label: 'Active (normal)' },
   { value: 'DISABLED', label: 'Turned off (disabled)' },
@@ -83,11 +85,11 @@ export default function UsersListPage() {
           {
             key: '_pick',
             label: <input type="checkbox" checked={allPicked} onChange={togglePage} title="Pick every user on this page" />,
-            render: (r) => <input type="checkbox" checked={selected.includes(r.id)} onClick={(e) => e.stopPropagation()} onChange={() => toggle(r.id)} />,
+            render: (r) => <input type="checkbox" aria-label={`Pick @${r.username}`} checked={selected.includes(r.id)} onClick={(e) => e.stopPropagation()} onChange={() => toggle(r.id)} />,
           },
-          { key: 'username', label: 'User', render: (r) => <span><strong>{r.displayName || r.username}</strong> <span className="muted">@{r.username}</span></span> },
+          { key: 'username', label: 'User', render: (r) => <span><strong><bdi>{r.displayName || r.username}</bdi></strong> <span className="muted">@{r.username}</span></span> },
           { key: 'email', label: 'Email (partly hidden)' },
-          { key: 'role', label: 'Role', render: (r) => <Badge kind="red">{r.role}</Badge> },
+          { key: 'role', label: 'Role', render: (r) => <Badge kind="red">{normalizeRole(r.role)}</Badge> },
           { key: 'status', label: 'State', render: (r) => <StatusBadge value={r.status} /> },
           { key: 'emailVerified', label: 'Email checked' },
           { key: 'twoFactorEnabled', label: '2FA on (extra login code)' },

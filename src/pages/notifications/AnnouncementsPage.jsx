@@ -3,7 +3,7 @@ import { NotificationsApi } from '../../api'
 import { useLoad, useAction, pageRows } from '../../util'
 import { PageIntro, HowTo, DataTable, Pager, Err, Ok, Note, Warn, Loading, Field, Select, StatusBadge, Confirm } from '../../components/ui'
 
-const ROLES = ['USER', 'RESEARCHER', 'SCHOLAR', 'MODERATOR', 'SUPPORT', 'ANALYST', 'ADMIN']
+const ROLES = ['USER', 'ADMIN']
 // Plain names around the raw language codes. The value sent to the server never changes.
 const LANGS = [
   { value: 'EN', label: 'English (EN)' },
@@ -74,8 +74,8 @@ export default function AnnouncementsPage() {
 
       <div className="card">
         <h2>Write a new announcement</h2>
-        <div className="field"><span>Title (required)</span><input value={f.title} onChange={(e) => set('title', e.target.value)} placeholder="Short headline users will see" /></div>
-        <div className="field mt-2"><span>Message (required)</span><textarea value={f.body} onChange={(e) => set('body', e.target.value)} placeholder="What do you want to tell users?" /></div>
+        <label className="field"><span>Title (required)</span><input value={f.title} onChange={(e) => set('title', e.target.value)} placeholder="Short headline users will see" /></label>
+        <label className="field mt-2"><span>Message (required)</span><textarea value={f.body} onChange={(e) => set('body', e.target.value)} placeholder="What do you want to tell users?" /></label>
         <div className="filters mt-2">
           <Field label="Only people with this role"><Select value={f.audienceRole} onChange={(v) => set('audienceRole', v || '')} options={ROLES} emptyLabel="(everyone)" /></Field>
           <Field label="Only people active in the last … days"><input type="number" min={1} value={f.activeSinceDays} onChange={(e) => set('activeSinceDays', e.target.value)} placeholder="any" /></Field>

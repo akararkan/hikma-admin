@@ -42,7 +42,7 @@ function PostLookup() {
     <div className="card">
       <h2>Look up one post by id</h2>
       <div className="row">
-        <input className="w-id" value={postId} onChange={(e) => setPostId(e.target.value)} placeholder="post id (UUID)" />
+        <input className="w-id" aria-label="Post id" value={postId} onChange={(e) => setPostId(e.target.value)} placeholder="post id (UUID)" />
         <button title="GET /api/v1/admin/content/posts/{postId}" disabled={!postId || act.busy}
           onClick={async () => { const d = await act.run(() => ContentApi.post(postId.trim()), 'Post found.'); if (d) setDetail(d) }}>Find this post</button>
       </div>
@@ -96,7 +96,7 @@ function PostsBrowser() {
                   <span className="row-actions">
                     <button className="small secondary" title="GET /api/v1/admin/content/posts/{postId}" onClick={async (e) => { e.stopPropagation(); const d = await act.run(() => ContentApi.post(r.id)); if (d) setDetail(d) }}>Look</button>
                     {r.status === 'REMOVED'
-                      ? <button className="small" title="POST /api/v1/admin/content/posts/{postId}/restore" onClick={async (e) => { e.stopPropagation(); await act.run(() => ContentApi.restorePost(r.id), 'The post is back for everyone (PUBLISHED).'); load() }}>Put it back</button>
+                      ? <button className="small" title="POST /api/v1/admin/content/posts/{postId}/restore" onClick={(e) => { e.stopPropagation(); setModal({ kind: 'restore', id: r.id }) }}>Put it back</button>
                       : <button className="small danger" onClick={(e) => { e.stopPropagation(); setModal({ kind: 'remove', id: r.id }) }}>Remove this post</button>}
                     <button className="small secondary" title="GET /api/v1/admin/audit/resources/Post/{id}" onClick={async (e) => { e.stopPropagation(); const t = await act.run(() => AuditApi.byResource('Post', r.id, { pageSize: 30 })); if (t) setTrail({ id: r.id, rows: t }) }}>History</button>
                   </span>
@@ -129,12 +129,22 @@ function PostsBrowser() {
           />
         </Modal>
       )}
+      {modal?.kind === 'restore' && (
+        <FormModal
+          title="Put this post back"
+          intro="The post becomes visible to everyone again, exactly as its author wrote it. You cannot change it. Moderation actions always need a reason; it is saved in the action history."
+          fields={[{ name: 'reason', label: 'Why are you putting it back?', type: 'textarea', required: true }]}
+          submitLabel="Put it back"
+          onSubmit={async (v) => { await ContentApi.restorePost(modal.id, { reason: v.reason }); act.setOk('The post is back for everyone (PUBLISHED).'); load() }}
+          onClose={() => setModal(null)}
+        />
+      )}
       {modal?.kind === 'remove' && (
         <FormModal
           title="Remove this post" danger
           intro="This hides the post from everyone in the app. It is not final — you can put it back later, and likes and comments are kept. The author gets a message with your reason. You will be asked for your password again (step-up)."
           fields={[
-            { name: 'reason', label: 'Why are you removing it? (the author will see this; max 500 letters)', type: 'textarea' },
+            { name: 'reason', label: 'Why are you removing it? (the author will see this; max 500 letters)', type: 'textarea', required: true },
             { name: 'reportId', label: 'Report id (optional — links this action to a report)' },
           ]}
           submitLabel="Remove this post"
@@ -169,7 +179,7 @@ function ActById() {
           intro="This deletes the comment AND all replies under it, for everyone. You cannot undo it. A copy is saved for our records first. You will be asked for your password again (step-up)."
           fields={[
             { name: 'commentId', label: 'Comment id *', required: true },
-            { name: 'reason', label: 'Why? (kept in the records)', type: 'textarea' },
+            { name: 'reason', label: 'Why? (kept in the records)', type: 'textarea', required: true },
             { name: 'reportId', label: 'Report id (optional)' },
           ]}
           submitLabel="Delete this comment forever"
@@ -181,7 +191,7 @@ function ActById() {
           intro="This deletes the story, its poll, and every highlight pin of it, for everyone. You cannot undo it. A copy is saved for our records first. You will be asked for your password again (step-up)."
           fields={[
             { name: 'storyId', label: 'Story id *', required: true },
-            { name: 'reason', label: 'Why? (kept in the records)', type: 'textarea' },
+            { name: 'reason', label: 'Why? (kept in the records)', type: 'textarea', required: true },
             { name: 'reportId', label: 'Report id (optional)' },
           ]}
           submitLabel="Delete this story forever"
@@ -194,7 +204,7 @@ function ActById() {
           fields={[
             { name: 'highlightId', label: 'Highlight id *', required: true },
             { name: 'storyId', label: 'Story id *', required: true },
-            { name: 'reason', label: 'Why? (kept in the records)', type: 'textarea' },
+            { name: 'reason', label: 'Why? (kept in the records)', type: 'textarea', required: true },
           ]}
           submitLabel="Unpin the story"
           onSubmit={async (v) => { await ContentApi.unpinHighlight(v.highlightId, v.storyId, { reason: v.reason }); act.setOk('Done. The story is off that highlight, but the story still exists.') }}

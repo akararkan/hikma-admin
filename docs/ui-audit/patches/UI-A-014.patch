@@ -1,0 +1,35 @@
+diff -ruN 14/src/pages/media/PipelinesPage.jsx 15/src/pages/media/PipelinesPage.jsx
+--- a/src/pages/media/PipelinesPage.jsx	2026-12-20 08:02:44
++++ b/src/pages/media/PipelinesPage.jsx	2026-12-20 17:26:54
+@@ -122,7 +122,9 @@
+   const maxStatus = Math.max(1, ...Object.values(by).map(Number))
+   return (
+     <div>
+-      <Err e={err} /><Loading on={loading} />
++      {/* UI-A-014 — reserve the stats block's space during the first load, so the Controls card below starts off
++          screen instead of being pushed down when the numbers arrive. */}
++      <Err e={err} />{loading && !data ? <div className="loading-reserve"><Loading on /></div> : null}
+       {data && (
+         <>
+           <ModeBanner mode={data.mode} rollout={data.rolloutPercent} />
+@@ -174,7 +176,7 @@
+   )
+   return (
+     <div>
+-      <Err e={err} /><Loading on={loading} />
++      <Err e={err} />{loading && !data ? <div className="loading-reserve"><Loading on /></div> : null}
+       <Err e={act.err} /><Ok msg={act.ok} />
+       {data && (
+         <>
+diff -ruN 14/src/styles.css 15/src/styles.css
+--- a/src/styles.css	2026-12-20 17:05:07
++++ b/src/styles.css	2026-12-20 17:26:54
+@@ -665,6 +665,8 @@
+   gap: 9px;
+ }
+ .empty.loading::before { display: none; }
++/* UI-A-014 — first-load placeholder for a tall stats block that has content after it (see PipelinesPage). */
++.loading-reserve { min-height: 70vh; min-height: 70dvh; }
+ .card .empty { border: none; background: transparent; padding: 16px 4px 20px; max-width: none; }
+ .card .empty::before { display: none; }
+ 

@@ -195,7 +195,7 @@ function BrowseShell({ filters, err, loading, data, page, setPage, reload }) {
       {modal?.kind === 'unpublish' && (
         <FormModal title={`Hide "${modal.r.title}"`} danger
           intro="This takes the paper off the app and back to a draft. It leaves search and trending. The writer gets a message. You will be asked for your password again (step-up)."
-          fields={[{ name: 'reason', label: 'Why are you hiding it? (up to 500 letters)', type: 'textarea' }]}
+          fields={[{ name: 'reason', label: 'Why are you hiding it? (up to 500 letters)', type: 'textarea', required: true }]}
           submitLabel="Hide this paper"
           onSubmit={async (v) => { await ResearchApi.unpublish(modal.r.id, v.reason); done('The paper is hidden. It is a draft again.') }}
           onClose={() => setModal(null)} />
@@ -203,7 +203,7 @@ function BrowseShell({ filters, err, loading, data, page, setPage, reload }) {
       {modal?.kind === 'retract' && (
         <FormModal title={`Withdraw "${modal.r.title}"`} danger requireText="RETRACT"
           intro="This marks the paper as withdrawn (RETRACTED). This is a permanent mark on the scholarly record. You cannot undo it. The writer gets a message. You will be asked for your password again (step-up)."
-          fields={[{ name: 'reason', label: 'Why are you withdrawing it? (up to 500 letters)', type: 'textarea' }]}
+          fields={[{ name: 'reason', label: 'Why are you withdrawing it? (up to 500 letters)', type: 'textarea', required: true }]}
           submitLabel="Withdraw this paper"
           onSubmit={async (v) => { await ResearchApi.retract(modal.r.id, v.reason); done('The paper is marked as withdrawn.') }}
           onClose={() => setModal(null)} />
@@ -211,7 +211,7 @@ function BrowseShell({ filters, err, loading, data, page, setPage, reload }) {
       {modal?.kind === 'delete' && (
         <FormModal title={`Delete "${modal.r.title}" forever`} danger requireText="DELETE"
           intro="This deletes the paper and all its files, comments, and numbers for everyone. You cannot undo it. The writer gets a message. You will be asked for your password again (step-up)."
-          fields={[{ name: 'reason', label: 'Why are you deleting it? (up to 500 letters)', type: 'textarea' }]}
+          fields={[{ name: 'reason', label: 'Why are you deleting it? (up to 500 letters)', type: 'textarea', required: true }]}
           submitLabel="Delete forever"
           onSubmit={async (v) => { await ResearchApi.remove(modal.r.id, v.reason); done('The paper is deleted.') }}
           onClose={() => setModal(null)} />
@@ -260,7 +260,7 @@ function Flags() {
       {resolve && (
         <FormModal title="Close this flag"
           intro="Closing a flag means you checked it. Write what you found and what you did."
-          fields={[{ name: 'reason', label: 'What did you decide? (note)', type: 'textarea' }]}
+          fields={[{ name: 'reason', label: 'What did you decide? (note)', type: 'textarea', required: true }]}
           submitLabel="Close the flag"
           onSubmit={async (v) => { await ResearchApi.resolveFlag(resolve.id, v.reason); act.setOk('The flag is closed.'); reload() }}
           onClose={() => setResolve(null)} />

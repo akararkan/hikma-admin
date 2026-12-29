@@ -1,0 +1,16 @@
+diff -ruN 1/src/styles.css 2/src/styles.css
+--- a/src/styles.css	2026-12-20 16:33:37
++++ b/src/styles.css	2026-12-20 16:33:47
+@@ -749,7 +749,11 @@
+ textarea { min-height: 64px; width: 100%; resize: vertical; }
+ select { cursor: pointer; }
+ 
+-.field { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-micro); }
++/* UI-A-002 — a .field inside a flex filter bar sized itself to its control (300px id box, a select as wide
++   as its longest option), so `max-width: 100%` on the control resolved against an already-too-wide label and
++   the page scrolled sideways at 320–360px. The field may never exceed its row; controls never exceed the field. */
++.field { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-micro); min-width: 0; max-width: 100%; }
++input, select, textarea { max-width: 100%; }
+ /* a checkbox field reads as one line: box first, label beside it;
+    help text wraps to its own full-width line below the pair */
+ .field:has(> input[type="checkbox"]) { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; }

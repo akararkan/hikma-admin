@@ -90,8 +90,8 @@ function DatasetTable({ rows, empty, onDelete, deleteDisabled, deleteTitle, busy
 
 function Examples() {
   const { user } = useAuth()
-  const canWrite = user?.role === 'ADMIN' || user?.role === 'MODERATOR'
-  const denied = canWrite ? undefined : `You need the ADMIN or MODERATOR role. Your role is ${user?.role || 'unknown'}.`
+  const canWrite = user?.role === 'ADMIN'
+  const denied = canWrite ? undefined : `Only administrators can do this. Your role is ${user?.role || 'unknown'}.`
 
   const [source, setSource] = useState(undefined)
   const [pageSize, setPageSize] = useState(25)
@@ -208,8 +208,8 @@ badword2,1,0,1,0,0,0,no,,"mild — teach only, no hard ban"`
 
 function ImportTab() {
   const { user } = useAuth()
-  const canWrite = user?.role === 'ADMIN' || user?.role === 'MODERATOR'
-  const denied = canWrite ? undefined : `You need the ADMIN or MODERATOR role. Your role is ${user?.role || 'unknown'}.`
+  const canWrite = user?.role === 'ADMIN'
+  const denied = canWrite ? undefined : `Only administrators can do this. Your role is ${user?.role || 'unknown'}.`
 
   const [file, setFile] = useState(null)
   const [kind, setKind] = useState('sentences')

@@ -65,9 +65,8 @@ export default function AutoModHealthPage() {
 
   const circuit = model.circuit ? String(model.circuit).toUpperCase() : null
   const imgCircuit = model.imageCircuit ? String(model.imageCircuit).toUpperCase() : null
-  const analyst = user?.role === 'ANALYST'
-  const analystHint = analyst ? 'The ANALYST role can only read this health page — the linked page will say no (403).' : undefined
-  const modelHint = analyst ? 'The ANALYST role can read the version list; every button there will say no (403).' : undefined
+  const analystHint = undefined   // no read-only staff tier any more: everyone here is ADMIN
+  const modelHint = undefined
   const autoDecided = pct(bands.autoDecidedPercent)
 
   return (

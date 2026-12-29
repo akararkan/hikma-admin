@@ -1,0 +1,12 @@
+diff -ruN 10/src/styles.css 11/src/styles.css
+--- a/src/styles.css	2026-12-20 16:34:41
++++ b/src/styles.css	2026-12-20 16:35:33
+@@ -1219,6 +1219,8 @@
+   }
+   .app-shell.nav-open .nav-overlay { opacity: 1; pointer-events: auto; }
+   .content { padding: 20px 16px 70px; }
++  /* UI-A-011 — iOS Safari zooms the page on focus for any control under 16px (inputs were 13–14px). */
++  input, select, textarea, .login-card input { font-size: 16px; }
+   .ticker { display: none; }
+   .kv { grid-template-columns: 130px minmax(0, 1fr); }
+ }

@@ -42,7 +42,7 @@ export function roleFromClaims(claims) {
   if (Array.isArray(claims.roles) && claims.roles.length) return norm(claims.roles[0])
   if (Array.isArray(claims.authorities) && claims.authorities.length) {
     const a = claims.authorities.map(norm).filter(Boolean)
-    for (const r of ['ADMIN', 'MODERATOR', 'SUPPORT', 'ANALYST']) if (a.includes(r)) return r
+    if (a.includes('ADMIN')) return 'ADMIN'
     return a[0]
   }
   if (typeof claims.auth === 'string') return norm(claims.auth.split(',')[0])

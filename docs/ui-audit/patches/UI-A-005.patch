@@ -1,0 +1,13 @@
+diff -ruN 4/src/styles.css 5/src/styles.css
+--- a/src/styles.css	2026-12-20 16:34:03
++++ b/src/styles.css	2026-12-20 16:34:09
+@@ -832,6 +832,9 @@
+ .banner.ok { background: var(--success-tint); border-color: var(--success); color: var(--success-ink); }
+ .banner.note { background: #f4f3ef; border-color: var(--border-strong); border-left-color: var(--secondary); color: var(--secondary); }
+ .banner.warn { background: var(--warn-tint); border-color: var(--warn-border); border-left-color: var(--warn); color: var(--warn-ink); font-weight: 600; }
++/* UI-A-005 — server messages carry unbroken tokens (stack-ish errors, ids, URLs); without a break opportunity
++   they pushed the media case page past 320px. `anywhere` also lets flex/grid parents shrink around them. */
++.banner, .nb-callout, blockquote, .footnote, .modal-lead, .page-intro-lead, .nb-timeline { overflow-wrap: anywhere; }
+ .banner .mono { margin-top: 4px; }
+ .banner ul { margin: 4px 0 0; padding-left: 16px; }
+ 
