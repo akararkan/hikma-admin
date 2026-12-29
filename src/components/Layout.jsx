@@ -22,6 +22,8 @@ const NAV = [
   // queue below releases or buries content nobody but its author has seen.
   { to: '/moderation', label: 'Reported content', roles: [A], end: true },
   { to: '/moderation/review', label: 'New posts to check (AI)', roles: [A] },
+  // Text moderation v2 (people's side): queue, appeals, word list, settings. The tabs inside follow what the server allows this account.
+  { to: '/moderation/text', label: 'Text rules v2 (people)', roles: [A] },
   // New photo/video workflow: every upload is scanned before anyone else can see it.
   { to: '/moderation/media-review', label: 'Photos & videos to check', roles: [A] },
   { to: '/moderation/second-opinion', label: 'Second AI opinion (images)', roles: [A] },

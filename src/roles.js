@@ -13,3 +13,10 @@ export function normalizeRole(role) {
 export function canManageReleases(user) {
   return normalizeRole(user?.role) === 'ADMIN'
 }
+
+/* Text moderation v2 (nibras-backend docs/moderation, DESIGN.md section 6): ADMIN only here. The reviewer, lead and child-safety tiers are
+   server allow-lists on top of ADMIN, not roles: GET /api/v1/admin/moderation/text/status answers {abilities:{review, lead, childSafety}}
+   and the pages show only those sections. */
+export function canUseTextModeration(user) {
+  return normalizeRole(user?.role) === 'ADMIN'
+}

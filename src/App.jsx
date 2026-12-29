@@ -18,6 +18,7 @@ import BlocklistPage from './pages/moderation/BlocklistPage'
 import SoundsPage from './pages/moderation/SoundsPage'
 import ReviewQueuePage from './pages/moderation/ReviewQueuePage'
 import ReviewCasePage from './pages/moderation/ReviewCasePage'
+import TextModPage from './pages/textmod/TextModPage'
 import AutoModHealthPage from './pages/moderation/AutoModHealthPage'
 import ModerationSettingsPage from './pages/moderation/ModerationSettingsPage'
 import DatasetPage from './pages/moderation/DatasetPage'
@@ -101,6 +102,9 @@ export default function App() {
           {/* automated text moderation — the classifier's own surface */}
           <Route path="/moderation/review" element={<ReviewQueuePage />} />
           <Route path="/moderation/review/:caseId" element={<ReviewCasePage />} />
+          {/* text moderation v2: reviewer tools (queue, appeals, word list, settings, numbers, status); tabs follow what the server allows */}
+          <Route path="/moderation/text" element={<TextModPage />} />
+          <Route path="/moderation/text/:tab" element={<TextModPage />} />
           {/* new photo/video workflow: scan before publish, human review, appeals */}
           <Route path="/moderation/media-review" element={<MediaReviewPage />} />
           <Route path="/moderation/media-review/:id" element={<MediaReviewCasePage />} />

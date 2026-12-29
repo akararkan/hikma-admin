@@ -111,6 +111,10 @@ export default function ReviewQueuePage() {
         'Tick "Teach the AI" only when the AI was clearly wrong about the text itself.',
       ]} />
       <Note>
+        The newer text rules (word list in Kurdish, Arabic and English, appeals, per-place settings) have their own tools on{' '}
+        <Link to="/moderation/text">Text rules v2 (people)</Link>. Both queues stay until a place is switched to the new rules.
+      </Note>
+      <Note>
         This is <strong>not</strong> the <Link to="/moderation">Reported content</Link> page. That page is about
         posts people already saw and reported. Here, nobody has seen the post yet — only its author.
         Approve = the post goes live. Reject = it stays hidden.

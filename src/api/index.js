@@ -586,3 +586,28 @@ export const DiscoveryApi = {
   flags: (userId) => get(`${A}/users/${userId}/discovery`),
   rotateQr: (userId) => post(`${A}/users/${userId}/qr/rotate`),
 }
+
+/* ================= Text moderation v2 — reviewer tools (nibras-backend docs/moderation/DESIGN.md section 6) =================
+   ADMIN plus the server's allow-lists (reviewers, leads, child-safety reviewers). GET status says which of these the caller is on:
+   {abilities:{review, lead, childSafety}}, and the pages show only that. A 404 means the server does not have it yet; a 403, the caller
+   is not on the list. Nothing here is cached by the browser and no body is kept anywhere: the snapshot text and the word list are
+   sensitive, and the reviewer's "must stay allowed" set only ever travels inside POST lexicon/test. Docs: docs/moderation/ADMIN.md. */
+const T = '/api/v1/admin/moderation/text'
+const NS = { cache: 'no-store' }
+export const TextModApi = {
+  status: () => get(`${T}/status`, undefined, NS),                               // {abilities, modes, modelReady, queue, overturn, ...}
+  queue: (params) => get(`${T}/queue`, params, NS),                              // lang, priority, cursor -> {items, nextCursor}; the server orders and mixes
+  resolve: (id, body) => post(`${T}/queue/${encodeURIComponent(id)}/resolve`, body),                 // {result: upheld|overturned|escalated, note?}
+  appeals: (params) => get(`${T}/appeals`, params, NS),                          // lang, cursor -> {items, nextCursor}
+  resolveAppeal: (id, body) => post(`${T}/appeals/${encodeURIComponent(id)}/resolve`, body),         // {result: upheld|overturned, note?}; 4xx when it is the first reviewer
+  lexicon: (params) => get(`${T}/lexicon`, params, NS),                          // state(pending|active|disabled), lang, cursor
+  addLexicon: (body) => post(`${T}/lexicon`, body),                              // {term, lang, category, severity, match, replacesId?}; stays pending until another person approves
+  approveLexicon: (id) => post(`${T}/lexicon/${encodeURIComponent(id)}/approve`),
+  disableLexicon: (id) => post(`${T}/lexicon/${encodeURIComponent(id)}/disable`),
+  importLexicon: (body) => post(`${T}/lexicon/import`, body),                    // {entries:[{term,lang,category,severity,match}]} parsed on this computer from the CSV
+  testLexicon: (body) => post(`${T}/lexicon/test`, body),                        // {candidates:[...], allowed:[lines]} -> {ok, collisions:[{candidate, line}]}; the set is never stored
+  config: () => get(`${T}/config`, undefined, NS),                               // {configVersion, surfaces, thresholds, strikeDays, guardAllUncovered, guardFrom, history?}
+  putConfig: (body) => put(`${T}/config`, body),                                 // {expectedVersion, surfaces, strikeDays, guardAllUncovered, guardFrom, thresholds?, calibrationReport?}
+  stats: (params) => get(`${T}/stats`, params, NS),                              // {rows:[{week, lang, action, surface?, count}]}: counts only
+  stopEverything: (body) => post(`${T}/stop-everything`, body || {}),            // every surface to lexicon_only, effective within 60 seconds
+}
