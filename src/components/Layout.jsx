@@ -67,6 +67,7 @@ const NAV = [
   { to: '/analytics', label: 'Numbers & charts', roles: [A] },
   { group: 'System' },
   { to: '/ops', label: 'System health', roles: [A] },
+  { to: '/release', label: 'Release management', roles: [A] },
   { to: '/activity', label: 'Emergency access', roles: [A] },
   { to: '/discovery', label: 'Privacy tools', roles: [A] },
   { to: '/privacy/erasure', label: 'Account erasure', roles: [A] },

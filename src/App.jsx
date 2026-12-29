@@ -59,6 +59,7 @@ import LogsPage from './pages/logs/LogsPage'
 import AuditPage from './pages/logs/AuditPage'
 import AnalyticsPage from './pages/analytics/AnalyticsPage'
 import OpsPage from './pages/ops/OpsPage'
+import ReleasePage from './pages/release/ReleasePage'
 import ActivityPage from './pages/activity/ActivityPage'
 import DiscoveryPage from './pages/discovery/DiscoveryPage'
 import ErasurePage from './pages/discovery/ErasurePage'
@@ -142,6 +143,7 @@ export default function App() {
           <Route path="/logs/audit" element={<AuditPage />} />
           <Route path="/analytics" element={<AnalyticsPage />} />
           <Route path="/ops" element={<OpsPage />} />
+          <Route path="/release" element={<ReleasePage />} />
           <Route path="/activity" element={<ActivityPage />} />
           <Route path="/discovery" element={<DiscoveryPage />} />
           <Route path="/privacy/erasure" element={<ErasurePage />} />

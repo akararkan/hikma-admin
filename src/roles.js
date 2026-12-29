@@ -7,3 +7,9 @@ export const ROLES = ['USER', 'ADMIN']
 export function normalizeRole(role) {
   return String(role == null ? '' : role).replace(/^ROLE_/i, '').trim().toUpperCase() === 'ADMIN' ? 'ADMIN' : 'USER'
 }
+
+/* Release management (app update policy, docs/update/BRIEF.md 5.9 / 6.3): ADMIN only. The server adds its own allow-list
+   (app.update.release-admins) on top of ADMIN, so a 403 can still come back for an admin who is not on it: the page says so in plain words. */
+export function canManageReleases(user) {
+  return normalizeRole(user?.role) === 'ADMIN'
+}

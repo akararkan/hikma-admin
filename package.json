@@ -7,6 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "node --test tests/",
+    "update:sync": "node scripts/sync-update-core.mjs",
+    "update:check": "node scripts/sync-update-core.mjs --check",
     "test:visual": "node tests/visual/run.mjs --label after --assert",
     "test:visual:quick": "node tests/visual/run.mjs --label quick --quick --no-shots --assert --out /tmp/nibras-admin-visual-quick"
   },

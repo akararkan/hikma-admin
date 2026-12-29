@@ -551,6 +551,17 @@ export const OpsApi = {
   chatBackfill: () => post(`${O}/es/chat-messages/backfill`),
 }
 
+/* ================= App release policy (VersionPolicyAdminController, docs/update/BRIEF.md 6.1 + 6.3) ================= */
+const V = '/api/v1/admin/app/version-policy'
+export const ReleaseApi = {
+  /** The PUBLIC policy (no token, 404 {"code":"no_policy"} when none). The server caches it for a minute, so ask the network, not the browser cache. */
+  get: (platform) => get('/api/v1/app/version-policy', { platform }, { auth: false, cache: 'no-store' }),
+  /** Replace the policy of one platform. 200 = the saved policy, 400 {"code": ...} = parsePolicy refused it, 403 = not a release admin. */
+  save: (platform, policy) => put(`${V}/${platform}`, policy),
+  /** Who changed what and when, newest first: [{id, platform, changedAt, changedBy, before, after}]. */
+  audit: (platform, limit = 50) => get(`${V}/${platform}/audit`, { limit }, { cache: 'no-store' }),
+}
+
 /* ================= Break-glass activity (AdminActivityController) ================= */
 const A = '/api/v1/admin'
 export const ActivityApi = {

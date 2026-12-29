@@ -1483,3 +1483,31 @@ h1, h2 { text-wrap: balance; }
 
 /* BF3: plain-text viewer (caption tracks): wraps, scrolls, never interprets markup. */
 .nb-pre { max-height: 50vh; overflow: auto; white-space: pre-wrap; word-break: break-word; background: #f4f3ef; border: 1px solid var(--border-strong); border-radius: 8px; padding: 10px 12px; font-size: var(--fs-micro); unicode-bidi: plaintext; }
+
+/* ============================================================
+   Release management (/release): the app update policy form.
+   Logical start/end only; no yellow; same tokens as the rest of the panel.
+   ============================================================ */
+.field.has-error > input, .field.has-error > textarea, .field.has-error > select { border-color: var(--error); background: var(--error-tint); }
+.field.has-error > span:first-child { color: var(--error-ink); }
+.rel-wide { grid-column: 1 / -1; }
+.card h3 { margin: var(--space-5) 0 var(--space-2); font-size: var(--fs-body); }
+.rel-range { flex: 1 1 220px; max-width: 420px; padding: 0; accent-color: var(--primary); }
+.rel-num { width: 5.5em; text-align: end; font-variant-numeric: tabular-nums; }
+.rel-deadline { margin: var(--space-2) 0 0; }
+.rel-bad { color: var(--error-ink); font-size: var(--fs-micro); margin-top: 4px; }
+.rel-list { margin: 0; padding-inline-start: 18px; font-weight: 400; }
+.rel-notes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-4) var(--space-5); align-items: start; }
+.rel-notes textarea { font-family: var(--sans); font-size: var(--fs-body); }
+.rel-preview { margin-top: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); background: var(--thead-bg); font-size: var(--fs-sm); }
+.rel-preview-head { font-size: var(--fs-micro); margin-bottom: 4px; }
+.rel-preview ul { margin: 0; padding-inline-start: 18px; }
+.rel-preview li { margin: 2px 0; unicode-bidi: plaintext; overflow-wrap: anywhere; }
+.rel-preview li .badge { margin-inline-start: 6px; }
+.rel-diff { margin: 4px 0 0; padding-inline-start: 18px; font-size: var(--fs-sm); }
+.rel-diff li { overflow-wrap: anywhere; unicode-bidi: plaintext; }
+.rel-from { color: var(--secondary); text-decoration: line-through; text-decoration-color: var(--border-strong); }
+.rel-to { color: var(--primary); font-weight: 600; }
+.rel-changes { margin: var(--space-2) 0; }
+.rel-danger { border-color: var(--error-border); border-inline-start: 4px solid var(--error); }
+.rel-danger h2 { color: var(--error-ink); }

@@ -72,7 +72,7 @@ function buildUrl(path, params) {
 
 /**
  * Core request helper.
- * opts: { method, body, params, headers, blob, auth=true, allowStepUp=true, _authRetried, _stepUpRetried }
+ * opts: { method, body, params, headers, blob, cache, auth=true, allowStepUp=true, _authRetried, _stepUpRetried }
  * - 401 → refresh once → retry; failing that → logout.
  * - 403 STEP_UP_REQUIRED → open step-up modal → retry with the SAME Idempotency-Key.
  * - blob:true → { blob, headers } for CSV downloads.
@@ -98,6 +98,7 @@ export async function api(path, opts = {}) {
     method,
     headers: h,
     body: body !== undefined ? (isForm ? body : JSON.stringify(body)) : undefined,
+    cache: opts.cache,   // e.g. 'no-store' for a public endpoint that is cached for a minute (the release page must read the truth)
   })
 
   if (res.status === 401 && auth && !_authRetried) {
